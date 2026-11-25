@@ -11,6 +11,7 @@ TagManager:
   - SectorB
   - Enemy
   - Platforms
+  - Attack
   layers:
   - Default
   - TransparentFX

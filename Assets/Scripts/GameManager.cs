@@ -18,6 +18,9 @@ public partial class GameManager : MonoBehaviour
 
     public GameOver gameOverController;
 
+    [Header("Victory")]
+    [SerializeField] private VictoryUI victoryUI;
+
     public bool isGameOver;
     public int coins;
 
@@ -33,13 +36,24 @@ public partial class GameManager : MonoBehaviour
     [SerializeField] private string earthquakeAlert = "WARNING: EARTHQUAKE";
     [SerializeField] private string mirrorAlert = "WARNING: MIRROR - A/D REVERSED";
     [SerializeField] private string laserAlert = "WARNING: LASERS";
+    [SerializeField] private string frostAlert = "WARNING: FROST";
+    [SerializeField] private string gripAlert = "WARNING: GRIP";
+
+    [Header("The Pit Events")]
+    [SerializeField] private EventData[] pitEvents;
+
+    [Header("Story Mode")]
+    [SerializeField] private GameObject finalPlatformPrefab;
+    private WorldData selectedWorld;
+    private LevelData selectedLevel;
+    private bool isStoryMode;
+    private GameObject finalPlatform;
+    private bool finalPlatformSpawned;
+    private bool storyTargetReached;
 
     private PlayerController playerController;
     private CameraMovement cameraMovement;
     private Rigidbody2D playerBody;
-    private GameObject laser;
-    private Sprite laserSprite;
-    private Sprite laserGlowSprite;
     private float nextEvent;
     private System.Random platformRandom;
     private System.Random eventRandom;
@@ -53,9 +67,12 @@ public partial class GameManager : MonoBehaviour
     private float previousPlatformX;
     private bool hasPreviousPlatform;
 
+    public EnemySpawner enemySpawner;
+
     void Start()
     {
         if (useRandomSeed) seed = System.Guid.NewGuid().GetHashCode();
+        ConfigureEnemySpawner();
         platformRandom = new System.Random(unchecked(seed ^ 0x51A73E2D));
         eventRandom = new System.Random(unchecked(seed ^ 0x2B19C4F7));
         playerController = player.GetComponent<PlayerController>();
@@ -72,6 +89,7 @@ public partial class GameManager : MonoBehaviour
         cameraMovement.GeneratePlanets(seed);
         warningText = warningPanel.GetComponentInChildren<TMP_Text>();
         warningPanel.alpha = 0f;
+        if(victoryUI != null) victoryUI.gameObject.SetActive(false);
         InitializeAltitudeMilestones();
         GenerateChunk(currentChunk * platformsPerChunk);
         currentChunk++;
@@ -84,6 +102,8 @@ public partial class GameManager : MonoBehaviour
 
         UpdateAltitudeMilestones();
 
+        if(finalPlatformSpawned) return;
+
         if (nextEvent == 0f)
         {
             if (playerController.alreadyJumped)
@@ -92,7 +112,16 @@ public partial class GameManager : MonoBehaviour
         else if (Time.time >= nextEvent)
         {
             nextEvent = float.PositiveInfinity;
-            StartCoroutine(RunEvent(eventRandom.Next(0, 3)));
+            string eventID = GetRandomEventID();
+
+            if (!string.IsNullOrEmpty(eventID))
+            {
+                StartCoroutine(RunEvent(eventID));
+            }
+            else
+            {
+                nextEvent = Time.time + Mathf.Max(1f, timeBetweenEvents);
+            }
         }
 
         float nextChunkTrigger = PlatformHeight(currentChunk * platformsPerChunk - 4);
@@ -106,201 +135,123 @@ public partial class GameManager : MonoBehaviour
 
     private void ScheduleNextEvent()
     {
-        float interval = timeBetweenEvents * Mathf.Lerp(0.65f, 1.4f, (float)eventRandom.NextDouble());
+        float frequencyMultiplier = isStoryMode && selectedLevel != null
+            ? Mathf.Max(0.1f, selectedLevel.eventFrequencyMultiplier)
+            : 1f;
+
+        float interval = (timeBetweenEvents / frequencyMultiplier) * Mathf.Lerp(0.65f, 1.4f, (float)eventRandom.NextDouble());
+
         nextEvent = Time.time + Mathf.Max(1f, interval);
     }
 
-    private IEnumerator RunEvent(int type)
+    private string GetRandomEventID()
     {
-        warningText.text = type == 0 ? earthquakeAlert : type == 1 ? mirrorAlert : laserAlert;
+        EventData[] availableEvents;
+
+        if (isStoryMode)
+        {
+            if (selectedWorld == null)
+            {
+                return null;
+            }
+
+            availableEvents = selectedWorld.availableEvents;
+        }
+        else
+        {
+            availableEvents = pitEvents;
+        }
+
+        if (availableEvents == null || availableEvents.Length == 0)
+        {
+            return null;
+        }
+
+        int validCount = 0;
+
+        foreach (EventData eventData in availableEvents)
+        {
+            if (eventData != null && IsKnownEventID(eventData.eventID)) validCount++;
+        }
+
+        if (validCount == 0) return null;
+
+        int selectedIndex = eventRandom.Next(0, validCount);
+
+        foreach (EventData eventData in availableEvents)
+        {
+            if (eventData == null || !IsKnownEventID(eventData.eventID)) continue;
+            if (selectedIndex == 0) return eventData.eventID;
+            selectedIndex--;
+        }
+
+        return null;
+    }
+    
+    private EventData GetEventData(string eventID)
+    {
+        EventData[] availableEvents = isStoryMode
+            ? (selectedWorld != null ? selectedWorld.availableEvents : null)
+            : pitEvents;
+
+        if (availableEvents == null) return null;
+        foreach (EventData eventData in availableEvents)
+        {
+            if (eventData != null && eventData.eventID == eventID) return eventData;
+        }
+        return null;
+    }
+
+    private bool IsKnownEventID(string eventID)
+    {
+        if(string.IsNullOrEmpty(eventID)) return false;
+        
+        return eventID.StartsWith("Earthquake") ||
+               eventID.StartsWith("Mirror") ||
+               eventID.StartsWith("Laser") ||
+               eventID.StartsWith("Frost") ||
+               eventID.StartsWith("Grip");
+    }
+
+    private IEnumerator RunEvent(string eventID)
+    {
+        EventData eventData = GetEventData(eventID);
+        if(eventData == null)
+        {
+            yield break;
+        }
+
+        if (eventID.StartsWith("Earthquake")) warningText.text = earthquakeAlert;
+        else if (eventID.StartsWith("Mirror")) warningText.text = mirrorAlert;
+        else if (eventID.StartsWith("Laser")) warningText.text = laserAlert;
+        else if (eventID.StartsWith("Frost")) warningText.text = frostAlert;
+        else if (eventID.StartsWith("Grip")) warningText.text = gripAlert;
+
         PlayGameplaySound(warningSound);
+
         float elapsed = 0f;
+
         while (elapsed < 1f)
         {
             elapsed += Time.deltaTime;
             warningPanel.alpha = Mathf.Min(1f, elapsed * 6f);
             warningPanel.transform.localScale = Vector3.one * Mathf.Lerp(1.12f, 1f, Mathf.Clamp01(elapsed * 5f));
+
             yield return null;
         }
 
-        yield return type == 0 ? Earthquake() : type == 1 ? Mirror() : Lasers();
+        if (eventID.StartsWith("Earthquake")) yield return Earthquake();
+        else if (eventID.StartsWith("Mirror")) yield return Mirror();
+        else if (eventID.StartsWith("Laser")) yield return Lasers();
+        else if (eventID.StartsWith("Frost")) yield return Frost();
+        else if (eventID.StartsWith("Grip")) yield return Grip(eventData);
+
         warningPanel.alpha = 0f;
+
         if (!isGameOver) ScheduleNextEvent();
     }
 
-    private IEnumerator Earthquake()
-    {
-        PlayGameplaySound(earthquakeSound);
-        cameraMovement.Shake(2f, 0.25f);
-        bool brokePlatform = false;
-        float elapsed = 0f;
-        float nextImpulse = 0f;
-        while (elapsed < 2f && !isGameOver)
-        {
-            if (!brokePlatform && playerController.TryGetSupportingPlatform(out GameObject platform) &&
-                platform.GetComponent<CyclopsCompanion>() == null)
-            {
-                PlatformFracture.Play(platform, eventRandom);
-                platform.SetActive(false);
-                Destroy(platform);
-                brokePlatform = true;
-            }
 
-            if (elapsed >= nextImpulse)
-            {
-                float push = Mathf.Lerp(-1.5f, 1.5f, (float)eventRandom.NextDouble());
-                playerBody.AddForce(Vector2.right * push, ForceMode2D.Impulse);
-                nextImpulse += 0.2f;
-            }
-
-            yield return new WaitForFixedUpdate();
-            elapsed += Time.fixedDeltaTime;
-        }
-    }
-
-    private IEnumerator Mirror()
-    {
-        yield return Flip(true);
-        yield return new WaitForSeconds(2.3f);
-        yield return Flip(false);
-    }
-
-    private IEnumerator Flip(bool mirrored)
-    {
-        float elapsed = 0f;
-        while (elapsed < 0.35f)
-        {
-            elapsed += Time.deltaTime;
-            float progress = Mathf.Clamp01(elapsed / 0.35f);
-            cameraMovement.SetMirrorScale((mirrored ? 1f : -1f) * Mathf.Cos(progress * Mathf.PI));
-            playerController.controlsMirrored = mirrored ? progress >= 0.5f : progress < 0.5f;
-            yield return null;
-        }
-        cameraMovement.SetMirror(mirrored);
-        playerController.controlsMirrored = mirrored;
-    }
-
-    private void PrepareLaserSprites()
-    {
-        if (laserSprite != null) return;
-        Texture2D white = Texture2D.whiteTexture;
-        laserSprite = Sprite.Create(white, new Rect(0, 0, white.width, white.height), new Vector2(0.5f, 0.5f), white.width);
-
-        Texture2D texture = new Texture2D(32, 32, TextureFormat.RGBA32, false);
-        Color32[] pixels = new Color32[32 * 32];
-        for (int i = 0; i < pixels.Length; i++)
-        {
-            float fade = 1f - Mathf.Abs((i % 32 - 15.5f) / 15.5f);
-            pixels[i] = new Color32(255, 255, 255, (byte)(255f * fade * fade));
-        }
-        texture.SetPixels32(pixels);
-        texture.filterMode = FilterMode.Bilinear;
-        texture.wrapMode = TextureWrapMode.Clamp;
-        texture.Apply(false, true);
-        laserGlowSprite = Sprite.Create(texture, new Rect(0, 0, 32, 32), new Vector2(0.5f, 0.5f), 32f);
-    }
-
-    private IEnumerator Lasers()
-    {
-        PrepareLaserSprites();
-        float lastPlayerX = player.position.x;
-        float side = Mathf.Abs(lastPlayerX) > 2.2f ? -Mathf.Sign(lastPlayerX) :
-            (eventRandom.NextDouble() < 0.5 ? -1f : 1f);
-
-        laser = new GameObject("Lasers");
-        laser.transform.SetParent(cameraMovement.transform, false);
-        laser.transform.localPosition = new Vector3(0f, 0f, 10f);
-        SpriteRenderer[] beams = new SpriteRenderer[2];
-        SpriteRenderer[] glows = new SpriteRenderer[2];
-        Transform[] sparks = new Transform[2];
-
-        for (int i = 0; i < 2; i++)
-        {
-            GameObject ray = new GameObject("Laser");
-            ray.transform.SetParent(laser.transform, false);
-            float distance = i == 0
-                ? Mathf.Lerp(0.9f, 1.4f, (float)eventRandom.NextDouble())
-                : Mathf.Lerp(1.9f, 2.6f, (float)eventRandom.NextDouble());
-            ray.transform.localPosition = new Vector3(Mathf.Clamp(lastPlayerX + side * distance, -4.3f, 4.3f), 0f, 0f);
-            ray.transform.localScale = new Vector3(0.16f, 12f, 1f);
-
-            beams[i] = ray.AddComponent<SpriteRenderer>();
-            beams[i].sprite = laserSprite;
-            beams[i].color = new Color(1f, 0.06f, 0.05f, 0.8f);
-            beams[i].sortingOrder = 21;
-
-            GameObject glow = new GameObject("Glow");
-            glow.transform.SetParent(ray.transform, false);
-            glow.transform.localScale = new Vector3(7f, 1f, 1f);
-            SpriteRenderer halo = glow.AddComponent<SpriteRenderer>();
-            halo.sprite = laserGlowSprite;
-            halo.color = new Color(1f, 0.05f, 0.04f, 0.6f);
-            halo.sortingOrder = 20;
-            glows[i] = halo;
-
-            GameObject core = new GameObject("Core");
-            core.transform.SetParent(ray.transform, false);
-            core.transform.localScale = new Vector3(0.3f, 1f, 1f);
-            SpriteRenderer center = core.AddComponent<SpriteRenderer>();
-            center.sprite = laserSprite;
-            center.color = new Color(0.8f, 1f, 1f);
-            center.sortingOrder = 22;
-            center.enabled = false;
-
-            GameObject spark = new GameObject("Spark");
-            spark.transform.SetParent(ray.transform, false);
-            spark.transform.localScale = new Vector3(3f, 0.03f, 1f);
-            SpriteRenderer flash = spark.AddComponent<SpriteRenderer>();
-            flash.sprite = laserGlowSprite;
-            flash.color = new Color(0.8f, 1f, 1f, 0.9f);
-            flash.sortingOrder = 23;
-            flash.enabled = false;
-            sparks[i] = spark.transform;
-
-            BoxCollider2D hitbox = ray.AddComponent<BoxCollider2D>();
-            hitbox.isTrigger = true;
-            hitbox.enabled = false;
-        }
-        float elapsed = 0f;
-        while (elapsed < 1.2f)
-        {
-            elapsed += Time.deltaTime;
-            float flash = Mathf.PingPong(elapsed * 5f, 1f) > 0.5f ? 1f : 0.18f;
-            for (int i = 0; i < beams.Length; i++)
-            {
-                beams[i].color = new Color(1f, 0.06f, 0.05f, 0.8f * flash);
-                glows[i].color = new Color(1f, 0.05f, 0.04f, 0.6f * flash);
-            }
-            yield return null;
-        }
-
-        if (isGameOver) yield break;
-        for (int i = 0; i < beams.Length; i++)
-        {
-            Transform ray = beams[i].transform;
-            ray.localScale = new Vector3(0.22f, 12f, 1f);
-            beams[i].color = new Color(0.05f, 0.85f, 1f, 0.9f);
-            glows[i].color = new Color(0.1f, 0.7f, 1f, 0.75f);
-            ray.GetChild(1).GetComponent<SpriteRenderer>().enabled = true;
-            sparks[i].GetComponent<SpriteRenderer>().enabled = true;
-            ray.GetComponent<BoxCollider2D>().enabled = true;
-        }
-        elapsed = 0f;
-        while (elapsed < 2.2f)
-        {
-            elapsed += Time.deltaTime;
-            for (int i = 0; i < beams.Length; i++)
-            {
-                glows[i].transform.localScale = new Vector3(5f + 0.7f * Mathf.Sin(elapsed * 14f + i), 1f, 1f);
-                sparks[i].localPosition = new Vector3(0f, Mathf.Repeat(elapsed * 0.9f + i * 0.5f, 1f) - 0.5f, 0f);
-            }
-            yield return null;
-        }
-        Destroy(laser);
-        laser = null;
-    }
-
-    public bool IsLaser(Collider2D other) => laser != null && other.transform.parent == laser.transform;
 
     private void OnDestroy()
     {
@@ -324,6 +275,7 @@ public partial class GameManager : MonoBehaviour
 
     void GenerateChunk(int startIndex)
     {
+        if (finalPlatformSpawned) return;
         BoxCollider2D platformCollider = platformPrefab.GetComponent<BoxCollider2D>();
         float platformWidth = platformCollider != null
             ? platformCollider.size.x * Mathf.Abs(platformPrefab.transform.localScale.x) : 3f;
@@ -331,6 +283,13 @@ public partial class GameManager : MonoBehaviour
         for (int i = 0; i < platformsPerChunk; i++)
         {
             float height = PlatformHeight(startIndex + i);
+
+            if(isStoryMode && selectedLevel != null && height >= startingAltitude + selectedLevel.targetHeight)
+            {
+                SpawnFinalPlatform();
+                break;
+            }
+
             float x = Mathf.Lerp(-edge, edge, (float)platformRandom.NextDouble());
             if (height - startingAltitude <= 1000f && hasPreviousPlatform)
             {
@@ -351,6 +310,20 @@ public partial class GameManager : MonoBehaviour
             float coinX = Mathf.Lerp(-edge, edge, (float)platformRandom.NextDouble());
 
             GameObject generatedPlatform = Instantiate(platformPrefab, pos, Quaternion.identity, platformContainer.transform);
+
+            if (isStoryMode && selectedWorld != null &&
+                selectedWorld.platformSprite != null)
+            {
+                Transform square = generatedPlatform.transform.Find("Square");
+
+                if (square != null)
+                {
+                    SpriteRenderer renderer = square.GetComponent<SpriteRenderer>();
+
+                    if (renderer != null)
+                        renderer.sprite = selectedWorld.platformSprite;
+                }
+            }
             StoreProgress.ConfigureShadowPlatform(generatedPlatform.GetComponent<Collider2D>());
 
             if (marineeEquipped && i % 3 == 1 && pufferFishAnimator != null)
@@ -394,6 +367,8 @@ public partial class GameManager : MonoBehaviour
             PlayGameplaySound(deathSound);
             gameOverController.ShowGameOver();
             StopAllCoroutines();
+            ClearFrost();
+            ClearGrip();
             HideAltitudeMilestone();
             warningPanel.alpha = 0f;
             playerController.controlsMirrored = false;
@@ -402,5 +377,107 @@ public partial class GameManager : MonoBehaviour
             if (laser != null) Destroy(laser);
             laser = null;
         }
+    }
+
+    public void ConfigureStoryMode(WorldData world, LevelData level)
+    {
+        selectedWorld = world;
+        selectedLevel = level;
+        isStoryMode = true;
+        ConfigureEnemySpawner();
+
+        Debug.Log($"Story Mode configurado: {world.worldName} - {level.levelName}");
+    }
+
+    private void CompleteStoryLevel()
+    {
+        if (isGameOver) return;
+
+        isGameOver = true;
+
+        StopAllCoroutines();
+        ClearFrost();
+        ClearGrip();
+        HideAltitudeMilestone();
+
+        warningPanel.alpha = 0f;
+        playerController.controlsMirrored = false;
+        cameraMovement.SetMirror(false);
+        cameraMovement.Shake(0f, 0f);
+
+        if (laser != null) Destroy(laser);
+        laser = null;
+        if (victoryUI != null)
+        {
+            victoryUI.gameObject.SetActive(true);
+            victoryUI.ShowVictory();
+        }
+        playerController.FreezeForLevelComplete();
+        Debug.Log($"¡Nivel completado! {selectedLevel.levelName}");
+    }
+
+    private void SpawnFinalPlatform()
+    {
+        if (finalPlatformSpawned) return;
+
+        if (finalPlatformPrefab == null)
+        {
+            return;
+        }
+
+        float finalHeight = startingAltitude + selectedLevel.targetHeight + 1f;
+
+        float finalX = hasPreviousPlatform
+            ? (previousPlatformX >= 0f ? -3.8f : 3.8f)
+            : player.position.x;
+
+        Vector3 position = new Vector3(finalX, finalHeight, 0f);
+
+        finalPlatform = Instantiate(
+            finalPlatformPrefab,
+            position,
+            Quaternion.identity,
+            platformContainer.transform
+        );
+
+        StoreProgress.ConfigureShadowPlatform(
+            finalPlatform.GetComponent<Collider2D>()
+        );
+
+        finalPlatformSpawned = true;
+        Debug.Log($"Plataforma final generada a {selectedLevel.targetHeight} metros.");
+    }
+
+    public bool TryCompleteStoryLevel(GameObject platform)
+    {
+        if (!isStoryMode || isGameOver ||
+            !storyTargetReached ||
+            finalPlatform == null ||
+            platform != finalPlatform)
+        {
+            return false;
+        }
+
+        CompleteStoryLevel();
+        return true;
+    }
+
+    private void ConfigureEnemySpawner()
+    {
+        if (enemySpawner == null || !isStoryMode ||
+            selectedWorld == null || selectedLevel == null)
+            return;
+
+        if (selectedLevel.difficulty == 0)
+        {
+            enemySpawner.Configure(null, selectedLevel.difficulty, seed);
+            return;
+        }
+
+        enemySpawner.Configure(
+            selectedWorld.availableEnemies,
+            selectedLevel.difficulty,
+            seed
+        );
     }
 }

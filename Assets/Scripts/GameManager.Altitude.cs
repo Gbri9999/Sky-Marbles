@@ -46,6 +46,10 @@ public partial class GameManager
     {
         highestAltitude = Mathf.Max(highestAltitude, player.position.y);
         float climbed = highestAltitude - startingAltitude;
+        if (isStoryMode && selectedLevel != null && climbed >= selectedLevel.targetHeight)
+        {
+            storyTargetReached = true;
+        }
 
         // Keep the next marker ready before it enters the camera view.
         while (nextAltitudeMarker * AltitudeMarkerStep <= climbed + 25f)

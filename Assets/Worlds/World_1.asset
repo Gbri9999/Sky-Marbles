@@ -16,3 +16,21 @@ MonoBehaviour:
   worldName: TUFFY'S HOUSE
   description: The adventure starts...
   previewImage: {fileID: 0}
+  wall1Sprite: {fileID: -370152556, guid: 492a255a8f77142f39358ebb9ea92551, type: 3}
+  wall2Sprite: {fileID: -370152556, guid: 492a255a8f77142f39358ebb9ea92551, type: 3}
+  floorSprite: {fileID: 1893305324974794071, guid: d7385fff36b6d423a98c3a0a091f2682, type: 3}
+  platformSprite: {fileID: -8135492442214829225, guid: 868f38e6995344af9b3efde780cf24d2, type: 3}
+  levels:
+  - {fileID: 11400000, guid: 05e5ced8164a2b048ba93c6ef3ea4f34, type: 2}
+  - {fileID: 11400000, guid: 5737758f5d6cd90418fa50829628b40a, type: 2}
+  - {fileID: 11400000, guid: 1d4c438c8e92bf84d921f7709ffe8232, type: 2}
+  - {fileID: 11400000, guid: b9b1fb30d9c610d44a88031665c49467, type: 2}
+  - {fileID: 11400000, guid: d539c0474d67ead4f85d6f4bfc27f5e3, type: 2}
+  availableEvents:
+  - {fileID: 11400000, guid: a4ed89fd503bb2e46aadbf4e3b581cf9, type: 2}
+  - {fileID: 11400000, guid: e2334984e1401044489b62ccb3347b03, type: 2}
+  - {fileID: 11400000, guid: f65178a7725dd2b47add3a260e950e4e, type: 2}
+  availableEnemies:
+  - {fileID: 11400000, guid: 24ff33a0372c1fc42a05601688817094, type: 2}
+  - {fileID: 11400000, guid: 39f0f8a2bfe2fdd4488aefed962291de, type: 2}
+  - {fileID: 11400000, guid: ddf45254223cff94682903f448fcd241, type: 2}

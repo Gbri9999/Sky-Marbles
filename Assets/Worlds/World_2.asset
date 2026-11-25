@@ -16,3 +16,15 @@ MonoBehaviour:
   worldName: THE SWAMP GARDEN
   description: The adventure continues...
   previewImage: {fileID: 0}
+  wall1Sprite: {fileID: 3956612412340728837, guid: fd958c25a62671447a0de44045bf9a90, type: 3}
+  wall2Sprite: {fileID: 3956612412340728837, guid: fd958c25a62671447a0de44045bf9a90, type: 3}
+  floorSprite: {fileID: 614688564610499170, guid: 18b9e83a894703c40b7aa0d17c330275, type: 3}
+  platformSprite: {fileID: 1377193805011830242, guid: 3f33a761a88cc4f0a93badf7fe5887f2, type: 3}
+  levels:
+  - {fileID: 11400000, guid: f324afe53572cf94a9efca07fecc3c89, type: 2}
+  - {fileID: 11400000, guid: 2e52afadb05eaba42855ff61125bcdfb, type: 2}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  availableEvents:
+  - {fileID: 11400000, guid: 0e75d4024ba91f34aab10fa05dc9d53a, type: 2}

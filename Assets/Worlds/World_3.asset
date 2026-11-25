@@ -18,3 +18,14 @@ MonoBehaviour:
     SCISSOR, SHOT!!'
   description: nose we, dime tu
   previewImage: {fileID: 0}
+  wall1Sprite: {fileID: 0}
+  wall2Sprite: {fileID: 0}
+  floorSprite: {fileID: 0}
+  platformSprite: {fileID: 4846354043182829467, guid: 05ead6f6c115ca64db95b476abbd42d9, type: 3}
+  levels:
+  - {fileID: 11400000, guid: 77e21300be682354988d137031f253c3, type: 2}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  availableEvents: []

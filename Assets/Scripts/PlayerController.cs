@@ -69,8 +69,14 @@ public class PlayerController : MonoBehaviour
 
     public bool alreadyJumped;
     private bool isDead;
+    private bool isLevelComplete;
     public int LastHorizontalDirection => lastHorizontalDirection;
     public float LokiJumpImpulse => bounceforce * 1.18f;
+
+    private float originalVelocity;
+    private float frostJumpMultiplier = 1f;
+    private float originalGravityScale;
+    private bool frostSlowdownActive;
 
     void Awake()
     {
@@ -126,7 +132,7 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        if(isDead) return;
+        if(isDead || isLevelComplete) return;
 
         Keyboard keyboard = Keyboard.current;
         if (MobileControls.IsMobile)
@@ -176,7 +182,7 @@ public class PlayerController : MonoBehaviour
 
     void FixedUpdate()
     {
-        if(isDead || dashMovementActive) return;
+        if(isDead || isLevelComplete || dashMovementActive) return;
         
         if(!isWallBouncing && Time.time >= preserveHorizontalUntil)
         {
@@ -206,6 +212,8 @@ public class PlayerController : MonoBehaviour
 
         if(isGrounded)
         {
+            if(manager != null && manager.TryCompleteStoryLevel(supportingPlatform)) return;
+
             coyoteTimeCounter = coyoteTime;
             coyoteFromCyclops = supportingPlatform != null &&
                                 supportingPlatform.GetComponent<CyclopsCompanion>() != null;
@@ -228,7 +236,7 @@ public class PlayerController : MonoBehaviour
                     ? bounceforce * (1f + bravyJumpMultiplier) * 0.5f
                     : coyoteFromCyclops ? bounceforce * jumpForceMultiplier * 0.5f
                     : naturalBounceForce * jumpForceMultiplier;
-                rb.AddForce(Vector2.up * landingImpulse, ForceMode2D.Impulse);
+                rb.AddForce(Vector2.up * landingImpulse * frostJumpMultiplier, ForceMode2D.Impulse);
                 if (coyoteFromCyclops && lastHorizontalDirection != 0)
                     rb.AddForce(Vector2.right * (lastHorizontalDirection * 2f), ForceMode2D.Impulse);
                 if (cheeseBed != null) cheeseBed.Consume();
@@ -246,7 +254,7 @@ public class PlayerController : MonoBehaviour
         {
             float jumpImpulse = bounceforce * jumpForceMultiplier *
                                 (coyoteFromCyclops ? 0.5f : 1f);
-            rb.AddForce(Vector2.up * jumpImpulse, ForceMode2D.Impulse);
+            rb.AddForce(Vector2.up * jumpImpulse * frostJumpMultiplier, ForceMode2D.Impulse);
             if (lokiEquipped) LokiSparkle.Play(transform.position);
             if (jumpBufferCounter > 0f && manager != null) manager.PlayJumpFeedback();
 
@@ -261,7 +269,7 @@ public class PlayerController : MonoBehaviour
         {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, 0f);
             float airJumpScale = lokiEquipped ? (marineeAirJumpsUsed == 0 ? 0.9f : 0.8f) : marineeEquipped && marineeAirJumpsUsed == 1 ? 0.55f : 1f;
-            rb.AddForce(Vector2.up * bounceforce * jumpForceMultiplier * airJumpScale, ForceMode2D.Impulse);
+            rb.AddForce(Vector2.up * bounceforce * jumpForceMultiplier * airJumpScale * frostJumpMultiplier, ForceMode2D.Impulse);
             if (marineeEquipped || lokiEquipped) { marineeAirJumpsUsed++; if (lokiEquipped) LokiSparkle.Play(transform.position); else MarineeSparkle.Play(transform.position); }
             if (manager != null) manager.PlayJumpFeedback();
             alreadyJumped = true;
@@ -384,7 +392,7 @@ public class PlayerController : MonoBehaviour
             inSector = true;
         }
 
-        if(!isDead && (other.CompareTag("Enemy") || (manager != null && manager.IsLaser(other))))
+        if(!isDead && (other.CompareTag("Enemy") || other.CompareTag("Attack") ||(manager != null && manager.IsLaser(other))))
         {
             TuffyController tuffy = other.GetComponentInParent<TuffyController>();
             if (tuffy != null && lokiEquipped && Time.time >= lokiParryReady)
@@ -451,6 +459,28 @@ public class PlayerController : MonoBehaviour
                     ForceMode2D.Impulse);
     }
 
+    public void ApplyFrostSlowdown(float multiplier)
+    {
+        if (frostSlowdownActive) return;
+
+        originalVelocity = velocity;
+        originalGravityScale = rb.gravityScale;
+        velocity *= multiplier;
+        frostJumpMultiplier = multiplier;
+        rb.gravityScale *= multiplier;
+        frostSlowdownActive = true;
+    }
+
+    public void ClearFrostSlowdown()
+    {
+        if (!frostSlowdownActive) return;
+
+        velocity = originalVelocity;
+        frostJumpMultiplier = 1f;
+        rb.gravityScale = originalGravityScale;
+        frostSlowdownActive = false;
+    }
+
     private void OnTriggerExit2D(Collider2D other)
     {
         if(other.CompareTag("Sector"))
@@ -483,6 +513,11 @@ public class PlayerController : MonoBehaviour
                         new Vector3(bounds.center.x, startY - distance, 0f));
         Gizmos.DrawLine(new Vector3(bounds.max.x - inset, startY, 0f),
                         new Vector3(bounds.max.x - inset, startY - distance, 0f));
+    }
+
+    public void FreezeForLevelComplete()
+    {
+        enabled = false;
     }
 }
 

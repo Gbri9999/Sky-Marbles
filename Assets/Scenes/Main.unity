@@ -4032,10 +4032,10 @@ MonoBehaviour:
   jumpBufferTime: 0.15
   coyoteTime: 0.12
   holdSpaceForJump: 1
-  hamburgerIcon: {fileID: -1595998989223354662, guid: 2cb156efb04e246e6b53a4931b8835dd, type: 3}
   breezeGravityMultiplier: 0.65
   bravyJumpMultiplier: 1.15
   groundCheckDistance: 0.12
+  hamburgerIcon: {fileID: -1595998989223354662, guid: 2cb156efb04e246e6b53a4931b8835dd, type: 3}
   inSector: 0
   alreadyJumped: 0
 --- !u!95 &1334180601
@@ -11014,6 +11014,7 @@ MonoBehaviour:
   coinContainer: {fileID: 1114651243}
   heightChunkDifference: 5
   gameOverController: {fileID: 1997101719}
+  victoryUI: {fileID: 0}
   isGameOver: 0
   coins: 0
   timeBetweenEvents: 10
@@ -11023,6 +11024,15 @@ MonoBehaviour:
   earthquakeAlert: 'WARNING: EARTHQUAKE'
   mirrorAlert: 'WARNING: MIRROR'
   laserAlert: 'WARNING: LASERS'
+  frostAlert: 'WARNING: FROST'
+  gripAlert: 'WARNING: GRIP'
+  pitEvents:
+  - {fileID: 11400000, guid: f65178a7725dd2b47add3a260e950e4e, type: 2}
+  - {fileID: 11400000, guid: e2334984e1401044489b62ccb3347b03, type: 2}
+  - {fileID: 11400000, guid: 0e75d4024ba91f34aab10fa05dc9d53a, type: 2}
+  - {fileID: 11400000, guid: a4ed89fd503bb2e46aadbf4e3b581cf9, type: 2}
+  - {fileID: 11400000, guid: 5c28cd3781ce12e43acf0ffa6c896a83, type: 2}
+  finalPlatformPrefab: {fileID: 0}
   pufferFishAnimator: {fileID: 9100000, guid: 997d73509a6bc4c77afbf186aa21bd53, type: 2}
 --- !u!114 &1997101719
 MonoBehaviour:

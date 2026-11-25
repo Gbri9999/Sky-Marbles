@@ -33,6 +33,8 @@ public static class GameSaveSystem
         PlayerPrefs.DeleteKey(StoreProgress.AmuletSlot1);
         PlayerPrefs.DeleteKey(StoreProgress.AmuletSlot2);
         PlayerPrefs.DeleteKey(LoreCompletedSceneKey);
+        WorldUnlockSystem.ClearUnlocks();
+        LevelProgressSystem.ClearProgress();
         PlayerPrefs.Save();
     }
 }
