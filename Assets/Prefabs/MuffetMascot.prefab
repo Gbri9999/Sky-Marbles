@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: -1347647842051459804}
   m_Layer: 0
   m_Name: MuffetMascot
-  m_TagString: Attack
+  m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -185,9 +185,9 @@ MonoBehaviour:
   preparationTime: 1
   launchSpeed: 8
   pursuitRange: 50
-  verticalSpeed: 1000
+  verticalSpeed: 18
   fireRate: 5
-  projectileSpeed: 10
+  projectileSpeed: 18
   projectilePrefab: {fileID: 6243662474865259602, guid: 25eaadf69b49e414692eda00d17361da, type: 3}
   fireRateReductionPerDifficulty: 0.2
   minimumFireRate: 0.5

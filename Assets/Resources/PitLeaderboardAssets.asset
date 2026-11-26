@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a1c464b7c1542bd81c01dc1fb4e3f43, type: 3}
+  m_Name: PitLeaderboardAssets
+  m_EditorClassIdentifier: Assembly-CSharp::PitLeaderboardAssets
+  serverUrl: https://sky-marbles-pit.skymarbles.workers.dev
+  trophy: {fileID: 21300000, guid: 215bd19525bb4a839c8c0ca599704224, type: 3}
+  marbles:
+  - id: Bluey
+    firstFrame: {fileID: -458396491, guid: c30129286ce7243bbbdad4bde3e52130, type: 3}
+  - id: Breeze
+    firstFrame: {fileID: 6125656662083834902, guid: 9cd7b3aec8b3ce14e81503b7a897511f, type: 3}
+  - id: Bouncy
+    firstFrame: {fileID: -2317144231279405880, guid: 035ecee7f0cd3be40b11f00e6a7b96c0, type: 3}
+  - id: Bravy
+    firstFrame: {fileID: 7691074973594586061, guid: 0e99fd6e8df934390a6166ecf736830d, type: 3}
+  - id: Volty
+    firstFrame: {fileID: 8355366542781049819, guid: 29680b25a41a14f5db0fea6c12a2a864, type: 3}
+  - id: Marinee
+    firstFrame: {fileID: 34234045, guid: a637dc0df150746c9a3bd6369f3ad032, type: 3}
+  - id: Loki
+    firstFrame: {fileID: 4644447613663070010, guid: 6b59f9b470fa54745a69af17a1d361f3, type: 3}

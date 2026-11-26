@@ -34,3 +34,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 24ff33a0372c1fc42a05601688817094, type: 2}
   - {fileID: 11400000, guid: 39f0f8a2bfe2fdd4488aefed962291de, type: 2}
   - {fileID: 11400000, guid: ddf45254223cff94682903f448fcd241, type: 2}
+
+  previousWorld: {fileID: 0}

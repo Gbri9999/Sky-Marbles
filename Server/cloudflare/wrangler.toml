@@ -1,0 +1,21 @@
+name = "sky-marbles-pit"
+main = "worker.js"
+compatibility_date = "2026-11-26"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sky-marbles-pit"
+database_id = "5fa2b06d-b0b6-4ce4-9add-6b5cdf822e52"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[ratelimits]]
+name = "REQUEST_LIMIT"
+namespace_id = "1001"
+simple = { limit = 120, period = 60 }
+
+[[ratelimits]]
+name = "REGISTER_LIMIT"
+namespace_id = "1002"
+simple = { limit = 6, period = 60 }

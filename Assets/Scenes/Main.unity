@@ -334,12 +334,12 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.77, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.7, g: 0.8, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_DisabledColor: {r: 0.75, g: 0.75, b: 0.8, a: 0.78}
+    m_HighlightedColor: {r: 0.7, g: 0.91, b: 1, a: 1}
+    m_PressedColor: {r: 0.44, g: 0.65, b: 0.83, a: 1}
+    m_SelectedColor: {r: 0.7, g: 0.91, b: 1, a: 1}
+    m_DisabledColor: {r: 0.38, g: 0.43, b: 0.54, a: 0.75}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.14
   m_SpriteState:
     m_HighlightedSprite: {fileID: 0}
     m_PressedSprite: {fileID: 0}
@@ -672,7 +672,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.86}
+  m_Color: {r: 0.055, g: 0.09, b: 0.18, a: 0.98}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -758,12 +758,12 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.77, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.7, g: 0.8, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_DisabledColor: {r: 0.75, g: 0.75, b: 0.8, a: 0.78}
+    m_HighlightedColor: {r: 0.7, g: 0.91, b: 1, a: 1}
+    m_PressedColor: {r: 0.44, g: 0.65, b: 0.83, a: 1}
+    m_SelectedColor: {r: 0.7, g: 0.91, b: 1, a: 1}
+    m_DisabledColor: {r: 0.38, g: 0.43, b: 0.54, a: 0.75}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.14
   m_SpriteState:
     m_HighlightedSprite: {fileID: 0}
     m_PressedSprite: {fileID: 0}
@@ -891,12 +891,12 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.77, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.7, g: 0.8, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_DisabledColor: {r: 0.75, g: 0.75, b: 0.8, a: 0.78}
+    m_HighlightedColor: {r: 0.7, g: 0.91, b: 1, a: 1}
+    m_PressedColor: {r: 0.44, g: 0.65, b: 0.83, a: 1}
+    m_SelectedColor: {r: 0.7, g: 0.91, b: 1, a: 1}
+    m_DisabledColor: {r: 0.38, g: 0.43, b: 0.54, a: 0.75}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.14
   m_SpriteState:
     m_HighlightedSprite: {fileID: 0}
     m_PressedSprite: {fileID: 0}
@@ -1343,12 +1343,12 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.77, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.7, g: 0.8, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_DisabledColor: {r: 0.75, g: 0.75, b: 0.8, a: 0.78}
+    m_HighlightedColor: {r: 0.7, g: 0.91, b: 1, a: 1}
+    m_PressedColor: {r: 0.44, g: 0.65, b: 0.83, a: 1}
+    m_SelectedColor: {r: 0.7, g: 0.91, b: 1, a: 1}
+    m_DisabledColor: {r: 0.38, g: 0.43, b: 0.54, a: 0.75}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.14
   m_SpriteState:
     m_HighlightedSprite: {fileID: 0}
     m_PressedSprite: {fileID: 0}
@@ -3821,7 +3821,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.055, g: 0.09, b: 0.18, a: 0.98}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -4898,12 +4898,12 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.77, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.7, g: 0.8, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_DisabledColor: {r: 0.75, g: 0.75, b: 0.8, a: 0.78}
+    m_HighlightedColor: {r: 0.7, g: 0.91, b: 1, a: 1}
+    m_PressedColor: {r: 0.44, g: 0.65, b: 0.83, a: 1}
+    m_SelectedColor: {r: 0.7, g: 0.91, b: 1, a: 1}
+    m_DisabledColor: {r: 0.38, g: 0.43, b: 0.54, a: 0.75}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.14
   m_SpriteState:
     m_HighlightedSprite: {fileID: 0}
     m_PressedSprite: {fileID: 0}
@@ -5990,12 +5990,12 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.77, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.7, g: 0.8, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_DisabledColor: {r: 0.75, g: 0.75, b: 0.8, a: 0.78}
+    m_HighlightedColor: {r: 0.7, g: 0.91, b: 1, a: 1}
+    m_PressedColor: {r: 0.44, g: 0.65, b: 0.83, a: 1}
+    m_SelectedColor: {r: 0.7, g: 0.91, b: 1, a: 1}
+    m_DisabledColor: {r: 0.38, g: 0.43, b: 0.54, a: 0.75}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.14
   m_SpriteState:
     m_HighlightedSprite: {fileID: 0}
     m_PressedSprite: {fileID: 0}
@@ -6335,12 +6335,12 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.77, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.7, g: 0.8, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_DisabledColor: {r: 0.75, g: 0.75, b: 0.8, a: 0.78}
+    m_HighlightedColor: {r: 0.7, g: 0.91, b: 1, a: 1}
+    m_PressedColor: {r: 0.44, g: 0.65, b: 0.83, a: 1}
+    m_SelectedColor: {r: 0.7, g: 0.91, b: 1, a: 1}
+    m_DisabledColor: {r: 0.38, g: 0.43, b: 0.54, a: 0.75}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.14
   m_SpriteState:
     m_HighlightedSprite: {fileID: 0}
     m_PressedSprite: {fileID: 0}
@@ -11154,12 +11154,12 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.77, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.7, g: 0.8, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_DisabledColor: {r: 0.75, g: 0.75, b: 0.8, a: 0.78}
+    m_HighlightedColor: {r: 0.7, g: 0.91, b: 1, a: 1}
+    m_PressedColor: {r: 0.44, g: 0.65, b: 0.83, a: 1}
+    m_SelectedColor: {r: 0.7, g: 0.91, b: 1, a: 1}
+    m_DisabledColor: {r: 0.38, g: 0.43, b: 0.54, a: 0.75}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.14
   m_SpriteState:
     m_HighlightedSprite: {fileID: 0}
     m_PressedSprite: {fileID: 0}

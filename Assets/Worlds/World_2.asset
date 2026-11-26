@@ -28,3 +28,5 @@ MonoBehaviour:
   - {fileID: 0}
   availableEvents:
   - {fileID: 11400000, guid: 0e75d4024ba91f34aab10fa05dc9d53a, type: 2}
+
+  previousWorld: {fileID: 11400000, guid: 321769fee34bed947b36af73eb7bf026, type: 2}

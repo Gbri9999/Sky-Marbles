@@ -1,12 +1,5 @@
 {
   "dependencies": {
-    "com.kinematicsoup.scenefusion2": {
-      "version": "https://github.com/KinematicSoup/Releases.git?path=/SceneFusion/2.0.5",
-      "depth": 0,
-      "source": "git",
-      "dependencies": {},
-      "hash": "6c83f590b2903223d5ac51250f24c381b62084dd"
-    },
     "com.unity.2d.animation": {
       "version": "15.1.0",
       "depth": 0,
@@ -134,7 +127,7 @@
       "dependencies": {}
     },
     "com.unity.ide.rider": {
-      "version": "3.0.38",
+      "version": "3.0.40",
       "depth": 0,
       "source": "registry",
       "dependencies": {
@@ -143,12 +136,10 @@
       "url": "https://packages.unity.com"
     },
     "com.unity.ide.visualstudio": {
-      "version": "2.0.26",
+      "version": "2.0.29",
       "depth": 0,
       "source": "registry",
-      "dependencies": {
-        "com.unity.test-framework": "1.1.33"
-      },
+      "dependencies": {},
       "url": "https://packages.unity.com"
     },
     "com.unity.inputsystem": {
@@ -271,7 +262,7 @@
       }
     },
     "com.unity.visualscripting": {
-      "version": "1.9.12",
+      "version": "1.9.13",
       "depth": 0,
       "source": "registry",
       "dependencies": {
