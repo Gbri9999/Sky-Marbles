@@ -63,8 +63,10 @@ public partial class GameManager : MonoBehaviour
     private bool voltyCoinBonus;
     private bool marineeEquipped;
     private bool lokiEquipped;
+    private bool goldyEquipped;
     private bool moneyBagEquipped;
     private System.Random marineeRandom;
+    private System.Random goldyCoinRandom;
     [SerializeField] private RuntimeAnimatorController pufferFishAnimator;
     private float previousPlatformX;
     private bool hasPreviousPlatform;
@@ -86,8 +88,10 @@ public partial class GameManager : MonoBehaviour
         marineeEquipped = PlayerPrefs.GetString(StoreProgress.SelectedCharacter, StoreProgress.Bluey) ==
                           StoreProgress.Marinee && StoreProgress.IsOwned(StoreProgress.Marinee);
         lokiEquipped = PlayerPrefs.GetString(StoreProgress.SelectedCharacter, StoreProgress.Bluey) == StoreProgress.Loki && StoreProgress.IsOwned(StoreProgress.Loki);
+        goldyEquipped = PlayerPrefs.GetString(StoreProgress.SelectedCharacter, StoreProgress.Bluey) == StoreProgress.Goldy && StoreProgress.IsOwned(StoreProgress.Goldy);
         moneyBagEquipped = StoreProgress.IsEquipped(StoreProgress.MoneyBag);
         marineeRandom = new System.Random(unchecked(seed ^ 0x3419A2));
+        goldyCoinRandom = new System.Random(unchecked(seed ^ 0x674F1D));
         playerBody = player.GetComponent<Rigidbody2D>();
         cameraMovement = Camera.main.GetComponent<CameraMovement>();
         cameraMovement.GenerateStars(seed);
@@ -352,14 +356,36 @@ public partial class GameManager : MonoBehaviour
                 regularCoin = marineeRandom.NextDouble() < Mathf.Clamp01(chance);
             }
             bool extraVoltyCoin = voltyCoinBonus && (i % 3 == 1 || i == 8);
-            if (regularCoin || extraVoltyCoin)
+            bool goldyBaseCoin = goldyEquipped && i % 3 == 0;
+            if (regularCoin || extraVoltyCoin || goldyBaseCoin)
             {
                 // Each 10 meters adds 0.1 percentage points to the chance of a nearby coin.
                 float nearbyChance = Mathf.Clamp01(Mathf.Floor(Mathf.Max(0f, height - startingAltitude) / 10f) * 0.001f);
                 if (platformRandom.NextDouble() < nearbyChance)
                     coinX = Mathf.Clamp(x + Mathf.Lerp(-1f, 1f, (float)platformRandom.NextDouble()), -edge, edge);
-                Instantiate(coinPrefab, new Vector3(coinX, height + 1f, 0f),
-                    Quaternion.identity, coinContainer.transform);
+                if (goldyBaseCoin)
+                {
+                    // Spread the three coins across both the width and the gap above the platform.
+                    float nextHeight = PlatformHeight(startIndex + i + 1);
+                    float availableHeight = Mathf.Max(0f, nextHeight - height - 1.4f);
+                    int[] lanes = { 0, 1, 2 };
+                    for (int lane = lanes.Length - 1; lane > 0; lane--)
+                    {
+                        int swap = goldyCoinRandom.Next(lane + 1);
+                        (lanes[lane], lanes[swap]) = (lanes[swap], lanes[lane]);
+                    }
+                    for (int coin = 0; coin < 3; coin++)
+                    {
+                        float coinHeight = height + 1f + availableHeight * (coin + 0.5f) / 3f;
+                        float laneFraction = (lanes[coin] + 0.2f + 0.6f * (float)goldyCoinRandom.NextDouble()) / 3f;
+                        float scatteredX = Mathf.Lerp(-edge + 0.6f, edge - 0.6f, laneFraction);
+                        Instantiate(coinPrefab, new Vector3(scatteredX, coinHeight, 0f),
+                            Quaternion.identity, coinContainer.transform);
+                    }
+                }
+                else
+                    Instantiate(coinPrefab, new Vector3(coinX, height + 1f, 0f),
+                        Quaternion.identity, coinContainer.transform);
             }
         }
     }

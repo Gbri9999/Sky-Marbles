@@ -16,6 +16,7 @@ public sealed class AndroidDisplayLayout : MonoBehaviour
     private int lastWidth;
     private int lastHeight;
     private Rect lastSafeArea;
+    private float nextCanvasScan;
 
     private struct CanvasEntry
     {
@@ -81,6 +82,13 @@ public sealed class AndroidDisplayLayout : MonoBehaviour
         var cameraStack = sceneCamera.GetUniversalAdditionalCameraData().cameraStack;
         if (!cameraStack.Contains(uiCamera)) cameraStack.Add(uiCamera);
 
+        RegisterCanvases(scene);
+        ApplyLayout();
+    }
+
+    private bool RegisterCanvases(Scene scene)
+    {
+        bool added = false;
         foreach (Canvas canvas in FindObjectsByType<Canvas>())
         {
             if (!canvas.isRootCanvas || canvas.renderMode != RenderMode.ScreenSpaceOverlay ||
@@ -101,14 +109,21 @@ public sealed class AndroidDisplayLayout : MonoBehaviour
             canvas.worldCamera = uiCamera;
             canvas.planeDistance = 1f;
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
+            added = true;
         }
-        ApplyLayout();
+        return added;
     }
 
     private void Update()
     {
-        if (sceneCamera != null && (Screen.width != lastWidth || Screen.height != lastHeight ||
-                                    Screen.safeArea != lastSafeArea))
+        if (sceneCamera == null) return;
+        bool added = false;
+        if (Time.unscaledTime >= nextCanvasScan)
+        {
+            nextCanvasScan = Time.unscaledTime + 0.25f;
+            added = RegisterCanvases(SceneManager.GetActiveScene());
+        }
+        if (added || Screen.width != lastWidth || Screen.height != lastHeight || Screen.safeArea != lastSafeArea)
             ApplyLayout();
     }
 

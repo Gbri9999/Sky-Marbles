@@ -89,6 +89,14 @@ public class MobileControls : MonoBehaviour, IPointerDownHandler, IDragHandler, 
     private void OnApplicationFocus(bool focused)
     {
         if (focused) return;
+        ResetInput();
+    }
+    private void OnApplicationPause(bool paused)
+    {
+        if (paused) ResetInput();
+    }
+    private void ResetInput()
+    {
         pointerId = int.MinValue;
         Aim = Vector2.zero;
         JumpHeld = false;
@@ -109,6 +117,24 @@ public class MobileJoystick : MonoBehaviour, IPointerDownHandler, IDragHandler, 
 public class MobileAction : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 {
     public int kind;
-    public void OnPointerDown(PointerEventData e) => MobileControls.Press(kind);
-    public void OnPointerUp(PointerEventData e) => MobileControls.Release(kind);
+    private int pointerId = int.MinValue;
+    public void OnPointerDown(PointerEventData e)
+    {
+        if (pointerId != int.MinValue) return;
+        pointerId = e.pointerId;
+        MobileControls.Press(kind);
+    }
+    public void OnPointerUp(PointerEventData e)
+    {
+        if (pointerId != e.pointerId) return;
+        pointerId = int.MinValue;
+        MobileControls.Release(kind);
+    }
+    private void OnDisable()
+    {
+        pointerId = int.MinValue;
+        MobileControls.Release(kind);
+    }
+    private void OnApplicationFocus(bool focused) { if (!focused) OnDisable(); }
+    private void OnApplicationPause(bool paused) { if (paused) OnDisable(); }
 }

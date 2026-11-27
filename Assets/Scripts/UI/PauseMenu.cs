@@ -96,6 +96,12 @@ public class PauseMenu : MonoBehaviour
         if (paused) TogglePause();
     }
 
+    private void OnApplicationPause(bool appPaused)
+    {
+        if (appPaused && MobileControls.IsMobile && !paused && gameManager != null && !gameManager.isGameOver)
+            TogglePause();
+    }
+
     public void TogglePause()
     {
         if (gameManager.isGameOver) return;

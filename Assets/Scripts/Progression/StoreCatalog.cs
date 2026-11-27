@@ -59,7 +59,7 @@ public class StoreCatalog : MonoBehaviour
         catalog.Add(CreateItem(items[2], StoreProgress.Loki, 350, "Loki", lokiPortrait,
             "TRIPLE JUMP AND TUFFY PARRY.\nMORE COINS AND MAGIC SPARKLES.", -1));
         catalog.Add(CreateItem(items[2], StoreProgress.Goldy, 400, "Goldy", goldyPortrait,
-            "FOUR EXTRA AIR JUMPS.\n+15% SPEED AND TUFFY PARRY.", -1));
+            "4 AIR JUMPS, STRONGER BOUNCE.\nTRIPLE BASE COINS + TUFFY PARRY.", -1));
         catalog.Add(CreateItem(items[5], StoreProgress.Hamburger, 110, "Hamburger", hamburgerIcon,
             "FLY FOR 4 SECONDS.\n16 SECOND RECHARGE.", -1));
         catalog.Add(CreateItem(items[5], StoreProgress.MoneyBag, 180, "Money Bag", moneyBagIcon,

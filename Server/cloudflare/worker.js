@@ -3,10 +3,11 @@ const hash = async value => Array.from(new Uint8Array(await crypto.subtle.digest
 const marbles = new Set(['Bluey','Breeze','Bouncy','Bravy','Volty','Marinee','Loki','Goldy']);
 async function mail(env) {
   if (!env.RESEND_API_KEY || !env.MAIL_FROM) return;
-  const { results } = await env.DB.prepare('SELECT id,body FROM outbox WHERE sent=0 ORDER BY id LIMIT 10').all();
+  const { results } = await env.DB.prepare('SELECT id,body,event_key FROM outbox WHERE sent=0 ORDER BY id LIMIT 10').all();
   for (const row of results) {
     try {
-      const response = await fetch('https://api.resend.com/emails', { method:'POST', headers:{ Authorization:`Bearer ${env.RESEND_API_KEY}`, 'Content-Type':'application/json', 'Idempotency-Key':`sky-marbles-cloud-d1-v1-top-${row.id}` }, body:JSON.stringify({from:env.MAIL_FROM,to:['santililchyn0@gmail.com'],subject:'Nuevo TOP 1 en SKY MARBLES',text:row.body}) });
+      const eventHash = row.event_key || await hash(row.body);
+      const response = await fetch('https://api.resend.com/emails', { method:'POST', headers:{ Authorization:`Bearer ${env.RESEND_API_KEY}`, 'Content-Type':'application/json', 'Idempotency-Key':`sky-marbles-cloud-v2-${row.id}-${eventHash}` }, body:JSON.stringify({from:env.MAIL_FROM,to:['santililchyn0@gmail.com'],subject:'Nuevo TOP 1 en SKY MARBLES',text:row.body}) });
       if (!response.ok) { console.error('Resend delivery failed; HTTP status:', response.status); break; }
       await env.DB.prepare('UPDATE outbox SET sent=1 WHERE id=?').bind(row.id).run();
     } catch (error) { console.error("Resend delivery failed:", error.name); break; }
@@ -43,7 +44,7 @@ export default {
    // D1 batch runs atomically. The outbox insert uses the pre-update top and duplicate-run check.
    const message=`El usuario "${player.username}", ahora es el nuevo TOP 1 en SKY MARBLES.\n\nMarble usada: ${body.marble}\nMetros: ${body.meters}\nCorreo electrónico: ${player.email}`;
    await env.DB.batch([
-    env.DB.prepare('INSERT INTO outbox(body) SELECT ? WHERE ? > COALESCE((SELECT MAX(meters) FROM scores),0) AND NOT EXISTS (SELECT 1 FROM runs WHERE id=?)').bind(message,body.meters,body.runId),
+    env.DB.prepare('INSERT INTO outbox(body,event_key) SELECT ?,? WHERE ? > COALESCE((SELECT MAX(meters) FROM scores),0) AND NOT EXISTS (SELECT 1 FROM runs WHERE id=?)').bind(message,body.runId,body.meters,body.runId),
     env.DB.prepare('INSERT INTO scores(player,marble,meters,updated) SELECT ?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM runs WHERE id=?) ON CONFLICT(player) DO UPDATE SET marble=excluded.marble, meters=excluded.meters, updated=excluded.updated WHERE excluded.meters>scores.meters').bind(player.id,body.marble,body.meters,Date.now(),body.runId),
     env.DB.prepare('INSERT OR IGNORE INTO runs(id,player) VALUES(?,?)').bind(body.runId,player.id)
    ]);

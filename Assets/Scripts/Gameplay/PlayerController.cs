@@ -110,6 +110,7 @@ public class PlayerController : MonoBehaviour
             goldyEquipped = true;
             rb.gravityScale *= Mathf.Clamp(breezeGravityMultiplier, 0.2f, 0.9f) * 0.9f;
             velocity *= 1.15f;
+            jumpForceMultiplier = 1.25f;
             extraJumpsPerLanding = 4;
             gameObject.AddComponent<GoldyAtmosphere>().Initialize(this);
         }
