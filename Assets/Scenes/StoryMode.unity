@@ -8589,6 +8589,7 @@ MonoBehaviour:
   volty: {fileID: 9100000, guid: dbfd16501a68340cebb1f544b85d4aa1, type: 2}
   marinee: {fileID: 9100000, guid: 1c74908260dfa418e82530945fae8d57, type: 2}
   loki: {fileID: 9100000, guid: 33aec3afe3b9140619457dcaa4ae21e0, type: 2}
+  goldy: {fileID: 9100000, guid: 76599bfca8ef47e48821da0025cd4c21, type: 2}
 --- !u!95 &2051445801
 Animator:
   serializedVersion: 7

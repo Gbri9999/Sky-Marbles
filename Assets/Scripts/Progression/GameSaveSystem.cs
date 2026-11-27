@@ -19,6 +19,7 @@ public static class GameSaveSystem
         PlayerPrefs.DeleteKey(StoreProgress.Volty);
         PlayerPrefs.DeleteKey(StoreProgress.Marinee);
         PlayerPrefs.DeleteKey(StoreProgress.Loki);
+        PlayerPrefs.DeleteKey(StoreProgress.Goldy);
         PlayerPrefs.DeleteKey(StoreProgress.DoubleJump);
         PlayerPrefs.DeleteKey(StoreProgress.Magnet);
         PlayerPrefs.DeleteKey(StoreProgress.Aspirator);

@@ -40,6 +40,7 @@ public class LockerController : MonoBehaviour
     [SerializeField] private Sprite aspiratorIcon;
 
     [SerializeField] private Sprite lokiPortrait;
+    [SerializeField] private Sprite goldyPortrait;
     [SerializeField] private Sprite hamburgerIcon;
     [SerializeField] private Sprite moneyBagIcon;
 
@@ -66,6 +67,7 @@ public class LockerController : MonoBehaviour
         views.Add(CreateMarbleView(template, StoreProgress.Volty, voltyPortrait));
         views.Add(CreateMarbleView(template, StoreProgress.Marinee, marineePortrait));
         views.Add(CreateMarbleView(template, StoreProgress.Loki, lokiPortrait));
+        views.Add(CreateMarbleView(template, StoreProgress.Goldy, goldyPortrait));
         marbles = views.ToArray();
         CreateMarbleCarousel();
         amuletCheeseShadows = new Image[amuletSlots.Length];
@@ -345,6 +347,7 @@ public class LockerController : MonoBehaviour
                                    selected == StoreProgress.Bouncy ? "BOUNCY" :
                                    selected == StoreProgress.Bravy ? "BRAVY" :
                                    selected == StoreProgress.Volty ? "VOLTY" :
+                                   selected == StoreProgress.Goldy ? "GOLDY" :
                                    selected == StoreProgress.Loki ? "LOKI" :
                                    selected == StoreProgress.Marinee ? "MARINEE" : "BLUEY";
 

@@ -5,7 +5,7 @@ import { mkdirSync, chmodSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const marbles = new Set(['Bluey', 'Breeze', 'Bouncy', 'Bravy', 'Volty', 'Marinee', 'Loki']);
+const marbles = new Set(['Bluey', 'Breeze', 'Bouncy', 'Bravy', 'Volty', 'Marinee', 'Loki', 'Goldy']);
 const hash = value => createHash('sha256').update(value).digest('hex');
 export const validName = name => typeof name === 'string' && name.length <= 14 && /^[\p{L}\p{Nd}]+$/u.test(name) && /\p{L}/u.test(name);
 export const validEmail = email => typeof email === 'string' && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);

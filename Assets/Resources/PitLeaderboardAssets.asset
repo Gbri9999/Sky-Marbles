@@ -29,3 +29,5 @@ MonoBehaviour:
     firstFrame: {fileID: 34234045, guid: a637dc0df150746c9a3bd6369f3ad032, type: 3}
   - id: Loki
     firstFrame: {fileID: 4644447613663070010, guid: 6b59f9b470fa54745a69af17a1d361f3, type: 3}
+  - id: Goldy
+    firstFrame: {fileID: 5188892510768893655, guid: aefc9daa56b9645fa88e5bc2942fc254, type: 3}

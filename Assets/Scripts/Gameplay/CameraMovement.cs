@@ -65,7 +65,9 @@ public class CameraMovement : MonoBehaviour
         playerBody = player.GetComponent<Rigidbody2D>();
         if (playerBody != null) playerBody.interpolation = RigidbodyInterpolation2D.Interpolate;
         targetY = transform.position.y;
-        startingBackgroundColor = cameraComponent.backgroundColor;
+        startingBackgroundColor = Color.Lerp(cameraComponent.backgroundColor,
+            new Color(0.015f, 0.025f, 0.075f, 1f), 0.45f);
+        cameraComponent.backgroundColor = startingBackgroundColor;
         startingPlayerHeight = player.position.y;
         highestPlayerHeight = startingPlayerHeight;
     }

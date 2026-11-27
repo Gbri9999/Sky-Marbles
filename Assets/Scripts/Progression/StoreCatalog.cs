@@ -28,6 +28,7 @@ public class StoreCatalog : MonoBehaviour
     [SerializeField] private Sprite aspiratorIcon;
 
     [SerializeField] private Sprite lokiPortrait;
+    [SerializeField] private Sprite goldyPortrait;
     [SerializeField] private Sprite hamburgerIcon;
     [SerializeField] private Sprite moneyBagIcon;
 
@@ -57,6 +58,8 @@ public class StoreCatalog : MonoBehaviour
             "PASS THROUGH PLATFORMS.\nLAND ON THEM FROM ABOVE.", -1));
         catalog.Add(CreateItem(items[2], StoreProgress.Loki, 350, "Loki", lokiPortrait,
             "TRIPLE JUMP AND TUFFY PARRY.\nMORE COINS AND MAGIC SPARKLES.", -1));
+        catalog.Add(CreateItem(items[2], StoreProgress.Goldy, 400, "Goldy", goldyPortrait,
+            "FOUR EXTRA AIR JUMPS.\n+15% SPEED AND TUFFY PARRY.", -1));
         catalog.Add(CreateItem(items[5], StoreProgress.Hamburger, 110, "Hamburger", hamburgerIcon,
             "FLY FOR 4 SECONDS.\n16 SECOND RECHARGE.", -1));
         catalog.Add(CreateItem(items[5], StoreProgress.MoneyBag, 180, "Money Bag", moneyBagIcon,
@@ -90,7 +93,7 @@ public class StoreCatalog : MonoBehaviour
         Animator animator = image.GetComponent<Animator>();
         if (animator != null) animator.enabled = false;
         image.sprite = portrait;
-        if (id == StoreProgress.Loki || id == StoreProgress.Hamburger || id == StoreProgress.MoneyBag || id == StoreProgress.Bravy || id == StoreProgress.Volty || id == StoreProgress.Marinee || id == StoreProgress.Cyclops || id == StoreProgress.Dash || id == StoreProgress.Shadow) UiSpriteAnimation.Attach(image, portrait);
+        if (id == StoreProgress.Goldy || id == StoreProgress.Loki || id == StoreProgress.Hamburger || id == StoreProgress.MoneyBag || id == StoreProgress.Bravy || id == StoreProgress.Volty || id == StoreProgress.Marinee || id == StoreProgress.Cyclops || id == StoreProgress.Dash || id == StoreProgress.Shadow) UiSpriteAnimation.Attach(image, portrait);
         if (id == StoreProgress.Cheese) CreateCheeseShadow(image);
 
         Button button = card.GetComponentInChildren<Button>(true);

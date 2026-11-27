@@ -32,7 +32,7 @@ public static class PitLeaderboardData
         return selected.StartsWith("Store.") ? selected.Substring(6) : selected;
     }
     public static bool ValidMarble(string marble) => marble == "Bluey" || marble == "Breeze" ||
-        marble == "Bouncy" || marble == "Bravy" || marble == "Volty" || marble == "Marinee" || marble == "Loki";
+        marble == "Bouncy" || marble == "Bravy" || marble == "Volty" || marble == "Marinee" || marble == "Loki" || marble == "Goldy";
     public static PitSubmission RepairPendingMarble(PitSubmission pending)
     {
         if (pending != null && !string.IsNullOrEmpty(pending.runId) && !ValidMarble(pending.marble))

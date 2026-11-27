@@ -1,6 +1,6 @@
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 const hash = async value => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))), b => b.toString(16).padStart(2, '0')).join('');
-const marbles = new Set(['Bluey','Breeze','Bouncy','Bravy','Volty','Marinee','Loki']);
+const marbles = new Set(['Bluey','Breeze','Bouncy','Bravy','Volty','Marinee','Loki','Goldy']);
 async function mail(env) {
   if (!env.RESEND_API_KEY || !env.MAIL_FROM) return;
   const { results } = await env.DB.prepare('SELECT id,body FROM outbox WHERE sent=0 ORDER BY id LIMIT 10').all();

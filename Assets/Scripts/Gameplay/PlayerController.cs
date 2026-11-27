@@ -49,6 +49,7 @@ public class PlayerController : MonoBehaviour
     private bool voltyEquipped;
     [SerializeField] private Sprite hamburgerIcon;
     private bool lokiEquipped;
+    private bool goldyEquipped;
     private float lokiParryReady;
     private bool marineeEquipped;
     private int marineeAirJumpsUsed;
@@ -103,6 +104,14 @@ public class PlayerController : MonoBehaviour
             velocity *= 1.2f;
             jumpForceMultiplier = 1.18f;
             extraJumpsPerLanding = 2;
+        }
+        else if (marble == StoreProgress.Goldy && StoreProgress.IsOwned(StoreProgress.Goldy))
+        {
+            goldyEquipped = true;
+            rb.gravityScale *= Mathf.Clamp(breezeGravityMultiplier, 0.2f, 0.9f) * 0.9f;
+            velocity *= 1.15f;
+            extraJumpsPerLanding = 4;
+            gameObject.AddComponent<GoldyAtmosphere>().Initialize(this);
         }
         else if (marble == StoreProgress.Marinee)
         {
@@ -395,9 +404,9 @@ public class PlayerController : MonoBehaviour
         if(!isDead && (other.CompareTag("Enemy") || other.CompareTag("Attack") ||(manager != null && manager.IsLaser(other))))
         {
             TuffyController tuffy = other.GetComponentInParent<TuffyController>();
-            if (tuffy != null && lokiEquipped && Time.time >= lokiParryReady)
+            if (tuffy != null && (lokiEquipped || goldyEquipped) && Time.time >= lokiParryReady)
             {
-                lokiParryReady = Time.time + 3f;
+                lokiParryReady = Time.time + (goldyEquipped ? 2f : 3f);
                 tuffy.Slow(0.9f);
                 tuffy.Repel(15f, false);
                 rb.linearVelocity = new Vector2(rb.linearVelocity.x, 0f);

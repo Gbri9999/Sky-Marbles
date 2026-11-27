@@ -8,6 +8,7 @@ public static class StoreProgress
     public const string Bouncy = "Store.Bouncy";
     public const string Bravy = "Store.Bravy";
     public const string Marinee = "Store.Marinee";
+    public const string Goldy = "Store.Goldy";
     public const string Loki = "Store.Loki";
     public const string Hamburger = "Store.Hamburger";
     public const string MoneyBag = "Store.MoneyBag";
@@ -38,7 +39,7 @@ public static class StoreProgress
 
     public static bool IsMarble(string id)
     {
-        return id == Bluey || id == Breeze || id == Bouncy || id == Bravy || id == Volty || id == Marinee || id == Loki;
+        return id == Bluey || id == Breeze || id == Bouncy || id == Bravy || id == Volty || id == Marinee || id == Loki || id == Goldy;
     }
 
     public static void ConfigureShadowPlatform(Collider2D platform)
