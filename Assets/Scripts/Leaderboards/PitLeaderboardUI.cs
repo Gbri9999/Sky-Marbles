@@ -15,6 +15,8 @@ public class PitLeaderboardUI : MonoBehaviour
     private RectTransform modal;
     private GameManager manager;
     private TMP_Text meters;
+    private Button trophyButton;
+    private PlayMenu homePlayMenu;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Boot()
@@ -46,7 +48,9 @@ public class PitLeaderboardUI : MonoBehaviour
         root = canvasObject.GetComponent<RectTransform>();
         if (SceneManager.GetActiveScene().name == "Home")
         {
+            homePlayMenu = FindAnyObjectByType<PlayMenu>();
             Button trophy = Button(root, "", new Vector2(0, 0), new Vector2(52, 52), OpenBoard);
+            trophyButton = trophy;
             RectTransform rect = (RectTransform)trophy.transform; rect.anchorMin = rect.anchorMax = new Vector2(0, 1); rect.anchoredPosition = new Vector2(40, -40);
             if (assets != null && assets.trophy != null)
             {
@@ -63,7 +67,15 @@ public class PitLeaderboardUI : MonoBehaviour
         }
         StartCoroutine(client.SubmitPending());
     }
-    private void Update() { if (meters != null && manager != null) meters.text = manager.PitMeters + " m"; }
+    private void Update()
+    {
+        if (meters != null && manager != null) meters.text = manager.PitMeters + " m";
+        if (trophyButton != null)
+        {
+            bool visible = homePlayMenu == null || !homePlayMenu.IsWorldSelectionOpen;
+            if (trophyButton.gameObject.activeSelf != visible) trophyButton.gameObject.SetActive(visible);
+        }
+    }
     private void OnDestroy() { if (Current == this) Current = null; }
 
     private void OpenBoard()

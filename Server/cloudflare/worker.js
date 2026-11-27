@@ -1,4 +1,5 @@
-const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
+const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Max-Age': '86400' };
+const json = (body, status = 200) => Response.json(body, { status, headers: { ...cors, 'Cache-Control': 'no-store' } });
 const hash = async value => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))), b => b.toString(16).padStart(2, '0')).join('');
 const marbles = new Set(['Bluey','Breeze','Bouncy','Bravy','Volty','Marinee','Loki','Goldy']);
 async function mail(env) {
@@ -18,6 +19,7 @@ export default {
  async fetch(request,env,ctx) {
   const url = new URL(request.url);
   try {
+   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
    const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
    if (env.REQUEST_LIMIT && !(await env.REQUEST_LIMIT.limit({key:ip})).success) return json({error:'Too many requests'},429);
    if (request.method === 'GET' && url.pathname === '/health') return json({ok:true});

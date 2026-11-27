@@ -507,7 +507,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &278796401
 RectTransform:
   m_ObjectHideFlags: 0
@@ -953,9 +953,9 @@ RectTransform:
   m_Children:
   - {fileID: 344474468}
   - {fileID: 89902177}
+  - {fileID: 278796401}
   - {fileID: 929303876}
   - {fileID: 214863756}
-  - {fileID: 278796401}
   - {fileID: 277666950}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

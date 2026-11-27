@@ -11,6 +11,8 @@ public class PlayMenu : MonoBehaviour
     [SerializeField] private CanvasGroup worldsPanel;
     [SerializeField, Min(0.01f)] private float fadeDuration = 0.2f;
 
+    public bool IsWorldSelectionOpen => worldsPanel != null && (worldsPanel.blocksRaycasts || worldsPanel.alpha > 0.01f);
+
     private bool playUsed;
     private bool worldSelectionUsed;
     private Coroutine fadeRoutine;
