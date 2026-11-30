@@ -278,6 +278,7 @@ public class CameraMovement : MonoBehaviour
         {
             float playerY = player.position.y;
             float ascentSpeed = playerBody != null ? Mathf.Max(0f, playerBody.linearVelocity.y) : 0f;
+            if (controller != null) ascentSpeed = Mathf.Max(ascentSpeed, controller.BoostAscentSpeed);
             float lookAhead = Mathf.Min(3f, ascentSpeed * 0.12f);
             if (playerY + lookAhead > cameraY + upThreshold)
                 targetY = playerY + lookAhead - upThreshold;
@@ -288,6 +289,12 @@ public class CameraMovement : MonoBehaviour
             if (targetY >= cameraY)
                 currentSmoothTime = Mathf.Lerp(smoothTimeUp, Mathf.Min(smoothTimeUp, 0.14f),
                     Mathf.InverseLerp(6f, 24f, ascentSpeed));
+            // Shorten the follow delay on strong launches before the marble reaches the top edge.
+            if (ascentSpeed > 0f && targetY > cameraY)
+            {
+                float followDistance = cameraComponent.orthographicSize * 0.55f;
+                currentSmoothTime = Mathf.Min(currentSmoothTime, followDistance / ascentSpeed);
+            }
             position.y = Mathf.SmoothDamp(cameraY, targetY, ref cameraVelocity, currentSmoothTime);
         }
 

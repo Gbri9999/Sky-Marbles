@@ -17,7 +17,6 @@ public class DashPower : MonoBehaviour
     private PlayerController player;
     private GameManager manager;
     private bool equipped;
-    private bool useSecondaryKey;
     private bool dashing;
     private float dashEndsAt;
     private float readyAt;
@@ -35,7 +34,6 @@ public class DashPower : MonoBehaviour
     private void Awake()
     {
         equipped = StoreProgress.IsEquipped(StoreProgress.Dash);
-        useSecondaryKey = StoreProgress.UsesSecondaryActiveKey(StoreProgress.Dash);
         body = GetComponent<Rigidbody2D>();
         player = GetComponent<PlayerController>();
         if (player == null) { enabled = false; return; }
@@ -78,9 +76,8 @@ public class DashPower : MonoBehaviour
             remaining > 0f ? Mathf.CeilToInt(remaining) + "s" : "READY";
 
         Keyboard keyboard = Keyboard.current;
-        bool pressed = MobileControls.ConsumeActive(StoreProgress.ActiveHudIndex(StoreProgress.Dash)) || keyboard != null && (useSecondaryKey
-            ? (keyboard.leftShiftKey.wasPressedThisFrame || keyboard.rightShiftKey.wasPressedThisFrame) : keyboard.eKey.wasPressedThisFrame);
-        if (pressed && remaining <= 0f && !dashing)
+        bool pressed = MobileControls.ActivePressed(StoreProgress.Dash, player);
+        if (pressed && player.alreadyJumped && remaining <= 0f && !dashing)
             BeginDash(MobileControls.IsMobile ? MobileControls.DashDirection(player.LastHorizontalDirection) : ReadDirection(keyboard));
     }
 
@@ -170,7 +167,7 @@ public class DashPower : MonoBehaviour
         hud.SetParent(canvas, false);
         hud.anchorMin = hud.anchorMax = new Vector2(1f, 0f);
         hud.pivot = new Vector2(1f, 0f);
-        hud.anchoredPosition = new Vector2(-28f, 138f - 110f * StoreProgress.ActiveHudIndex(StoreProgress.Dash));
+        hud.anchoredPosition = new Vector2(-28f, 28f + 110f * StoreProgress.ActiveHudIndex(StoreProgress.Dash));
         hud.sizeDelta = new Vector2(100f, 112f);
         if (MobileControls.IsMobile) MobileControls.ConfigureActiveHud(hud, StoreProgress.ActiveHudIndex(StoreProgress.Dash));
 
@@ -192,7 +189,7 @@ public class DashPower : MonoBehaviour
         UiSpriteAnimation.Attach(icon, dashIcon);
         CheesePower.CreateImage(hud, "Key Badge", new Vector2(32f, 45f),
             new Vector2(24f, 24f), null, new Color(0.09f, 0.14f, 0.27f, 0.95f));
-        CheesePower.CreateLabel(hud, MobileControls.IsMobile ? "TAP" : useSecondaryKey ? "SHIFT" : "E",
+        CheesePower.CreateLabel(hud, MobileControls.ActiveLabel(StoreProgress.Dash),
             new Vector2(32f, 45f), new Vector2(24f, 24f), coinText.font,
             16f, new Color(1f, 0.91f, 0.64f));
         cooldownLabel = CheesePower.CreateLabel(hud, "READY", new Vector2(0f, -37f),

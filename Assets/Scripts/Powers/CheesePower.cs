@@ -1,6 +1,5 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 [RequireComponent(typeof(Collider2D))]
@@ -13,9 +12,9 @@ public class CheesePower : MonoBehaviour
     [SerializeField, Min(1f)] private float bedLifetime = 8f;
 
     private GameManager manager;
+    private PlayerController player;
     private Collider2D playerCollider;
     private bool equipped;
-    private bool useSecondaryKey;
     private float readyAt;
     private float blockedUntil;
     private RectTransform hud;
@@ -26,8 +25,8 @@ public class CheesePower : MonoBehaviour
     private void Awake()
     {
         equipped = StoreProgress.IsEquipped(StoreProgress.Cheese);
-        useSecondaryKey = StoreProgress.UsesSecondaryActiveKey(StoreProgress.Cheese);
-        manager = GetComponent<PlayerController>().manager;
+        player = GetComponent<PlayerController>();
+        manager = player.manager;
         playerCollider = GetComponent<Collider2D>();
     }
 
@@ -49,10 +48,8 @@ public class CheesePower : MonoBehaviour
         cooldownLabel.text = Time.time < blockedUntil ? "BLOCKED" :
             remaining > 0f ? Mathf.CeilToInt(remaining) + "s" : "READY";
 
-        Keyboard keyboard = Keyboard.current;
-        bool pressed = MobileControls.ConsumeActive(StoreProgress.ActiveHudIndex(StoreProgress.Cheese)) || keyboard != null && (useSecondaryKey
-            ? (keyboard.leftShiftKey.wasPressedThisFrame || keyboard.rightShiftKey.wasPressedThisFrame) : keyboard.eKey.wasPressedThisFrame);
-        if (pressed && remaining <= 0f)
+        bool pressed = MobileControls.ActivePressed(StoreProgress.Cheese, player);
+        if (pressed && player.alreadyJumped && remaining <= 0f)
         {
             if (TryPlaceBed()) readyAt = Time.time + cooldownSeconds;
             else blockedUntil = Time.time + 0.7f;
@@ -104,7 +101,7 @@ public class CheesePower : MonoBehaviour
         hud.SetParent(canvas, false);
         hud.anchorMin = hud.anchorMax = new Vector2(1f, 0f);
         hud.pivot = new Vector2(1f, 0f);
-        hud.anchoredPosition = new Vector2(-28f, 138f - 110f * StoreProgress.ActiveHudIndex(StoreProgress.Cheese));
+        hud.anchoredPosition = new Vector2(-28f, 28f + 110f * StoreProgress.ActiveHudIndex(StoreProgress.Cheese));
         hud.sizeDelta = new Vector2(100f, 112f);
         if (MobileControls.IsMobile) MobileControls.ConfigureActiveHud(hud, StoreProgress.ActiveHudIndex(StoreProgress.Cheese));
 
@@ -126,7 +123,7 @@ public class CheesePower : MonoBehaviour
             cheeseIcon, Color.white).preserveAspect = true;
         CreateImage(hud, "E Badge", new Vector2(32f, 45f), new Vector2(24f, 24f),
             null, new Color(0.09f, 0.14f, 0.27f, 0.95f));
-        CreateLabel(hud, MobileControls.IsMobile ? "TAP" : useSecondaryKey ? "SHIFT" : "E", new Vector2(32f, 45f), new Vector2(24f, 24f),
+        CreateLabel(hud, MobileControls.ActiveLabel(StoreProgress.Cheese), new Vector2(32f, 45f), new Vector2(24f, 24f),
             coinText.font, 16f, new Color(1f, 0.91f, 0.64f));
         cooldownLabel = CreateLabel(hud, "READY", new Vector2(0f, -37f),
             new Vector2(95f, 22f), coinText.font, 14f, new Color(0.87f, 0.96f, 1f));

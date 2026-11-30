@@ -13,6 +13,9 @@ public class PlayerAppearance : MonoBehaviour
     [SerializeField] private RuntimeAnimatorController loki;
     [SerializeField] private RuntimeAnimatorController goldy;
 
+    [SerializeField] private RuntimeAnimatorController candy;
+    [SerializeField] private RuntimeAnimatorController sky;
+    [SerializeField] private RuntimeAnimatorController galaxy;
     private void Awake()
     {
         string selected = PlayerPrefs.GetString(StoreProgress.SelectedCharacter, StoreProgress.Bluey);
@@ -36,6 +39,9 @@ public class PlayerAppearance : MonoBehaviour
         if (selected == StoreProgress.Goldy && StoreProgress.IsOwned(StoreProgress.Goldy) && goldy != null)
             chosen = goldy;
 
+        if (selected == StoreProgress.Candy && StoreProgress.IsOwned(selected)) chosen = candy;
+        if (selected == StoreProgress.Sky && StoreProgress.IsOwned(selected)) chosen = sky;
+        if (selected == StoreProgress.Galaxy && StoreProgress.IsOwned(selected)) chosen = galaxy;
         GetComponent<Animator>().runtimeAnimatorController = chosen;
     }
 }

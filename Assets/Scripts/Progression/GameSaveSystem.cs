@@ -12,6 +12,9 @@ public static class GameSaveSystem
 
     public static void ClearSaveData()
     {
+        PlayerPrefs.DeleteKey(StoreProgress.Pixie);
+        PlayerPrefs.DeleteKey(StoreProgress.Backpack);
+        PlayerPrefs.DeleteKey(StoreProgress.AmuletSlot3);
         PlayerPrefs.DeleteKey(StoreProgress.Coins);
         PlayerPrefs.DeleteKey(StoreProgress.Breeze);
         PlayerPrefs.DeleteKey(StoreProgress.Bouncy);
@@ -20,6 +23,9 @@ public static class GameSaveSystem
         PlayerPrefs.DeleteKey(StoreProgress.Marinee);
         PlayerPrefs.DeleteKey(StoreProgress.Loki);
         PlayerPrefs.DeleteKey(StoreProgress.Goldy);
+        PlayerPrefs.DeleteKey(StoreProgress.Candy);
+        PlayerPrefs.DeleteKey(StoreProgress.Sky);
+        PlayerPrefs.DeleteKey(StoreProgress.Galaxy);
         PlayerPrefs.DeleteKey(StoreProgress.DoubleJump);
         PlayerPrefs.DeleteKey(StoreProgress.Magnet);
         PlayerPrefs.DeleteKey(StoreProgress.Aspirator);

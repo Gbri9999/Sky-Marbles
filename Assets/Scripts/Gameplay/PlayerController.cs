@@ -50,6 +50,9 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private Sprite hamburgerIcon;
     private bool lokiEquipped;
     private bool goldyEquipped;
+    [SerializeField] private Sprite[] candySprites;
+    [SerializeField] private Sprite pixieIcon;
+    private bool candyEquipped;
     private float lokiParryReady;
     private bool marineeEquipped;
     private int marineeAirJumpsUsed;
@@ -68,6 +71,7 @@ public class PlayerController : MonoBehaviour
     public bool inSector;
     private int sectorsInside;
 
+    public bool HasJumpedManually { get; private set; }
     public bool alreadyJumped;
     private bool isDead;
     private bool isLevelComplete;
@@ -97,7 +101,7 @@ public class PlayerController : MonoBehaviour
             jumpForceMultiplier = 1.12f;
             extraJumpsPerLanding++;
         }
-        else if (marble == StoreProgress.Loki)
+        else if (marble == StoreProgress.Loki || marble == StoreProgress.Sky)
         {
             lokiEquipped = true;
             rb.gravityScale *= Mathf.Clamp(breezeGravityMultiplier, 0.2f, 0.9f);
@@ -105,10 +109,17 @@ public class PlayerController : MonoBehaviour
             jumpForceMultiplier = 1.18f;
             extraJumpsPerLanding = 2;
         }
-        else if (marble == StoreProgress.Goldy && StoreProgress.IsOwned(StoreProgress.Goldy))
+        else if (marble == StoreProgress.Candy)
+        {
+            candyEquipped = true;
+            rb.gravityScale *= Mathf.Clamp(breezeGravityMultiplier, 0.2f, 0.9f);
+            jumpForceMultiplier = 1.12f;
+            extraJumpsPerLanding = 4;
+        }
+        else if (marble == StoreProgress.Goldy || marble == StoreProgress.Galaxy)
         {
             goldyEquipped = true;
-            rb.gravityScale *= Mathf.Clamp(breezeGravityMultiplier, 0.2f, 0.9f) * 0.9f;
+            rb.gravityScale *= marble == StoreProgress.Galaxy ? 0.5f : Mathf.Clamp(breezeGravityMultiplier, 0.2f, 0.9f) * 0.9f;
             velocity *= 1.15f;
             jumpForceMultiplier = 1.25f;
             extraJumpsPerLanding = 4;
@@ -136,6 +147,7 @@ public class PlayerController : MonoBehaviour
             jumpForceMultiplier = Mathf.Sqrt(gravityMultiplier);
         }
         
+        if (StoreProgress.IsEquipped(StoreProgress.Pixie)) gameObject.AddComponent<PixiePower>().icon = pixieIcon;
         groundFilter = new ContactFilter2D();
         groundFilter.useTriggers = false;
     }
@@ -161,8 +173,8 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        bool leftPressed = keyboard.aKey.isPressed;
-        bool rightPressed = keyboard.dKey.isPressed;
+        bool leftPressed = keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed;
+        bool rightPressed = keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed;
         if(leftPressed && !rightPressed)
         {
             direction = -1;
@@ -176,9 +188,9 @@ public class PlayerController : MonoBehaviour
         if (controlsMirrored) direction = -direction;
         if (direction != 0) lastHorizontalDirection = direction;
 
-        holdingSpace = keyboard.spaceKey.isPressed;
+        holdingSpace = keyboard.spaceKey.isPressed || keyboard.upArrowKey.isPressed;
         
-        if(keyboard.spaceKey.wasPressedThisFrame)
+        if(keyboard.spaceKey.wasPressedThisFrame || keyboard.upArrowKey.wasPressedThisFrame)
         {
             jumpBufferCounter = jumpBufferTime;
         }
@@ -190,8 +202,35 @@ public class PlayerController : MonoBehaviour
         if (StoreProgress.IsEquipped(StoreProgress.Hamburger)) gameObject.AddComponent<HamburgerPower>().Initialize(hamburgerIcon);
     }
 
+    private const float PeakBoostSpeed = 45f;
+    private float boostStart, boostHeight, boostProgress;
+    public float BoostAscentSpeed { get; private set; }
+
+    private bool platformBoost;
+    private readonly System.Collections.Generic.List<Collider2D> boostPlatforms = new System.Collections.Generic.List<Collider2D>();
+    private readonly System.Collections.Generic.List<RaycastHit2D> boostHits = new System.Collections.Generic.List<RaycastHit2D>();
+
+    public void BoostUp(float meters, bool fromPlatform = false)
+    {
+        boostStart = rb.position.y;
+        boostHeight = meters;
+        platformBoost = fromPlatform;
+        boostProgress = 0f;
+        BoostAscentSpeed = fromPlatform ? PeakBoostSpeed : 0f;
+        isGrounded = false;
+        jumpUsedSinceLanding = true;
+        coyoteTimeCounter = jumpBufferCounter = 0f;
+    }
+
     void FixedUpdate()
     {
+        for (int i = boostPlatforms.Count - 1; i >= 0; i--)
+        {
+            Collider2D platform = boostPlatforms[i];
+            if (platform != null && playerCollider.bounds.Intersects(platform.bounds)) continue;
+            if (platform != null) Physics2D.IgnoreCollision(playerCollider, platform, false);
+            boostPlatforms.RemoveAt(i);
+        }
         if(isDead || isLevelComplete || dashMovementActive) return;
         
         if(!isWallBouncing && Time.time >= preserveHorizontalUntil)
@@ -211,6 +250,29 @@ public class PlayerController : MonoBehaviour
         {
             newVelocity = rb.linearVelocity.x;
             velocityRef = 0f;
+        }
+
+        if (boostHeight > 0f)
+        {
+            float duration = (platformBoost ? 2f : 1.5f) * boostHeight / PeakBoostSpeed;
+            boostProgress = Mathf.Min(1f, boostProgress + Time.fixedDeltaTime / duration);
+            float remaining = 1f - boostProgress;
+            float fraction = platformBoost ? 1f - remaining * remaining : Mathf.SmoothStep(0f, 1f, boostProgress);
+            float height = boostStart + boostHeight * fraction;
+            BoostAscentSpeed = platformBoost ? PeakBoostSpeed * remaining : 4f * PeakBoostSpeed * boostProgress * (1f - boostProgress);
+            Vector2 destination = new Vector2(rb.position.x + rb.linearVelocity.x * Time.fixedDeltaTime, height);
+            Vector2 delta = destination - rb.position;
+            playerCollider.Cast(delta.normalized, groundFilter, boostHits, delta.magnitude + 0.02f);
+            foreach (var hit in boostHits)
+            {
+                var platform = hit.collider;
+                if (!platform.CompareTag("Platforms") || Physics2D.GetIgnoreCollision(playerCollider, platform)) continue;
+                Physics2D.IgnoreCollision(playerCollider, platform);
+                boostPlatforms.Add(platform);
+            }
+            rb.MovePosition(destination);
+            if (boostProgress >= 1f) boostHeight = 0f;
+            return;
         }
 
         bool wasGrounded = isGrounded;
@@ -246,6 +308,18 @@ public class PlayerController : MonoBehaviour
                     ? bounceforce * (1f + bravyJumpMultiplier) * 0.5f
                     : coyoteFromCyclops ? bounceforce * jumpForceMultiplier * 0.5f
                     : naturalBounceForce * jumpForceMultiplier;
+                var pad = supportingPlatform != null ? supportingPlatform.GetComponent<MarbleJumpPad>() : null;
+                if (pad != null)
+                {
+                    if (pad.winner)
+                    {
+                        BoostUp(90f, fromPlatform: true);
+                        return;
+                    }
+                    landingImpulse = 4f * LokiJumpImpulse;
+                    jumpUsedSinceLanding = true;
+                    jumpBufferCounter = 0f;
+                }
                 rb.AddForce(Vector2.up * landingImpulse * frostJumpMultiplier, ForceMode2D.Impulse);
                 if (coyoteFromCyclops && lastHorizontalDirection != 0)
                     rb.AddForce(Vector2.right * (lastHorizontalDirection * 2f), ForceMode2D.Impulse);
@@ -268,6 +342,7 @@ public class PlayerController : MonoBehaviour
             if (lokiEquipped) LokiSparkle.Play(transform.position);
             if (jumpBufferCounter > 0f && manager != null) manager.PlayJumpFeedback();
 
+            HasJumpedManually = true;
             alreadyJumped = true;
             jumpUsedSinceLanding = true;
             jumpBufferCounter = 0f;
@@ -282,7 +357,10 @@ public class PlayerController : MonoBehaviour
             rb.AddForce(Vector2.up * bounceforce * jumpForceMultiplier * airJumpScale * frostJumpMultiplier, ForceMode2D.Impulse);
             if (marineeEquipped || lokiEquipped) { marineeAirJumpsUsed++; if (lokiEquipped) LokiSparkle.Play(transform.position); else MarineeSparkle.Play(transform.position); }
             if (manager != null) manager.PlayJumpFeedback();
+            HasJumpedManually = true;
             alreadyJumped = true;
+            if (candyEquipped)
+                CandyDrop.Scatter(transform.position, candySprites);
             extraJumpsRemaining--;
             jumpBufferCounter = 0f;
         }
@@ -405,9 +483,9 @@ public class PlayerController : MonoBehaviour
         if(!isDead && (other.CompareTag("Enemy") || other.CompareTag("Attack") ||(manager != null && manager.IsLaser(other))))
         {
             TuffyController tuffy = other.GetComponentInParent<TuffyController>();
-            if (tuffy != null && (lokiEquipped || goldyEquipped) && Time.time >= lokiParryReady)
+            if (tuffy != null && (lokiEquipped || goldyEquipped || candyEquipped) && Time.time >= lokiParryReady)
             {
-                lokiParryReady = Time.time + (goldyEquipped ? 2f : 3f);
+                lokiParryReady = Time.time + (candyEquipped ? 4f : goldyEquipped ? 2f : 3f);
                 tuffy.Slow(0.9f);
                 tuffy.Repel(15f, false);
                 rb.linearVelocity = new Vector2(rb.linearVelocity.x, 0f);
@@ -564,7 +642,7 @@ public class HamburgerPower : MonoBehaviour
         hud.anchorMin = hud.anchorMax = new Vector2(1f, 0f);
         hud.pivot = new Vector2(1f, 0f);
         int index = StoreProgress.ActiveHudIndex(StoreProgress.Hamburger);
-        hud.anchoredPosition = new Vector2(-28f, 138f - 110f * index);
+        hud.anchoredPosition = new Vector2(-28f, 28f + 110f * index);
         hud.sizeDelta = new Vector2(100f, 112f);
         if (MobileControls.IsMobile) MobileControls.ConfigureActiveHud(hud, index);
         ringSprite = CheesePower.CreatePixelRing();
@@ -576,7 +654,7 @@ public class HamburgerPower : MonoBehaviour
         var image = CheesePower.CreateImage(hud, "Hamburger", new Vector2(0f, 12f), new Vector2(52f, 52f), icon, Color.white);
         image.preserveAspect = true;
         UiSpriteAnimation.Attach(image, icon);
-        CheesePower.CreateLabel(hud, MobileControls.IsMobile ? "TAP" : StoreProgress.UsesSecondaryActiveKey(StoreProgress.Hamburger) ? "SHIFT" : "E", new Vector2(32f,45f), new Vector2(35f,24f), coins.font, 14f, Color.white);
+        CheesePower.CreateLabel(hud, MobileControls.ActiveLabel(StoreProgress.Hamburger), new Vector2(32f,45f), new Vector2(35f,24f), coins.font, 14f, Color.white);
         label = CheesePower.CreateLabel(hud, "READY", new Vector2(0f,-37f), new Vector2(95f,22f), coins.font, 14f, Color.white);
         CreateFlightEffect();
     }
@@ -588,12 +666,8 @@ public class HamburgerPower : MonoBehaviour
         float remaining = Mathf.Max(0f, readyAt - Time.time);
         ring.fillAmount = flying ? 1f : 1f - Mathf.Clamp01(remaining / 16f);
         label.text = flying ? "FLY!" : remaining > 0f ? Mathf.CeilToInt(remaining) + "s" : "READY";
-        Keyboard keyboard = Keyboard.current;
-        bool pressed = MobileControls.ConsumeActive(StoreProgress.ActiveHudIndex(StoreProgress.Hamburger)) ||
-            keyboard != null && (StoreProgress.UsesSecondaryActiveKey(StoreProgress.Hamburger)
-                ? keyboard.leftShiftKey.wasPressedThisFrame || keyboard.rightShiftKey.wasPressedThisFrame
-                : keyboard.eKey.wasPressedThisFrame);
-        if (pressed && !flying && remaining <= 0f)
+        bool pressed = MobileControls.ActivePressed(StoreProgress.Hamburger, player);
+        if (pressed && player.alreadyJumped && !flying && remaining <= 0f)
         {
             previousGravity = body.gravityScale;
             flying = true;

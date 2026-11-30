@@ -43,14 +43,15 @@ public class WorldSelectionUI : MonoBehaviour
         Transform levelBackground = levelsPanel.transform.Find("Selection Card");
         if (levelBackground != null) levelBackground.gameObject.SetActive(false);
         Transform worldCards = worlds != null ? worlds.Find("World Buttons") : null;
-        AddMarbleBackground(worldCards as RectTransform, 311);
-        AddMarbleBackground(levelCards as RectTransform, 729);
+        AddMarbleBackground(canvas.transform.Find("Menu Titles") as RectTransform, 199, false);
+        AddMarbleBackground(worldCards as RectTransform, 311, true);
+        AddMarbleBackground(levelCards as RectTransform, 729, true);
         ConfigureBackButton(worldDataPanel.transform);
         ConfigureBackButton(levelsPanel.transform);
         if (worlds != null) ConfigureBackButton(worlds);
     }
 
-    private void AddMarbleBackground(RectTransform parent, int seed)
+    private void AddMarbleBackground(RectTransform parent, int seed, bool lively)
     {
         if (parent == null || backgroundMarbles == null || backgroundMarbles.Length == 0) return;
         GameObject layer = new GameObject("Falling Marbles", typeof(RectTransform));
@@ -59,8 +60,13 @@ public class WorldSelectionUI : MonoBehaviour
         rect.anchorMin = Vector2.zero;
         rect.anchorMax = Vector2.one;
         rect.offsetMin = rect.offsetMax = Vector2.zero;
-        rect.SetAsFirstSibling();
-        layer.AddComponent<FallingMarblesBackground>().Initialize(backgroundMarbles, seed);
+        if (!lively)
+        {
+            Stretch(rect, (RectTransform)parent.parent);
+            rect.SetSiblingIndex(parent.GetSiblingIndex());
+        }
+        else rect.SetAsFirstSibling();
+        layer.AddComponent<FallingMarblesBackground>().Initialize(backgroundMarbles, seed, lively);
     }
 
     private static void MakeDark(Image image)

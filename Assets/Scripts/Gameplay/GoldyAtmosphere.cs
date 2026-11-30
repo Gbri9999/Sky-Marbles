@@ -5,6 +5,7 @@ public class GoldyAtmosphere : MonoBehaviour
     private PlayerController player;
     private Camera view;
     private float nextSquare;
+    private bool galaxy;
     private ParticleSystem sparkles;
     private Material particleMaterial;
     private Sprite auraSprite;
@@ -18,9 +19,15 @@ public class GoldyAtmosphere : MonoBehaviour
     public void Initialize(PlayerController owner)
     {
         player = owner;
+        galaxy = PlayerPrefs.GetString(StoreProgress.SelectedCharacter) == StoreProgress.Galaxy;
         startingHeight = player.transform.position.y;
         view = Camera.main;
         if (view == null) return;
+        if (galaxy)
+        {
+            nextSquare = Time.time + Random.Range(2f, 4f);
+            return;
+        }
         GameObject root = new GameObject("Goldy white sparkles");
         root.transform.SetParent(view.transform, false);
         root.transform.localPosition = new Vector3(0f, 0f, Mathf.Abs(view.transform.position.z - player.transform.position.z));
@@ -113,9 +120,9 @@ public class GoldyAtmosphere : MonoBehaviour
         }
         if (view == null || player == null || player.manager == null || player.manager.isGameOver || !player.alreadyJumped) return;
         if (Time.time < nextSquare) return;
-        nextSquare = Time.time + Random.Range(3f, 5f);
-        GameObject square = new GameObject("Goldy glowing bounce square");
-        square.AddComponent<GoldyBounceSquare>().Initialize(player, view);
+        nextSquare = Time.time + Random.Range(3f, 5f) * (galaxy ? 0.65f : 1f);
+        GameObject square = new GameObject(galaxy ? "Galaxy star" : "Goldy glowing bounce square");
+        square.AddComponent<GoldyBounceSquare>().Initialize(player, view, galaxy);
     }
 
     private void OnDestroy()
@@ -137,20 +144,35 @@ public class GoldyBounceSquare : MonoBehaviour
     private SpriteRenderer square;
     private SpriteRenderer glow;
     private Sprite generatedSprite;
+    private Texture2D starTexture;
     private Vector2 viewportPosition;
     private Vector2 worldVelocity;
     private float age;
     private float duration;
     private bool consumed;
 
-    public void Initialize(PlayerController owner, Camera camera)
+    public void Initialize(PlayerController owner, Camera camera, bool galaxy)
     {
-        player = owner; view = camera;
+        player = owner;
+        view = camera;
         duration = Random.Range(5f, 8f);
         viewportPosition = new Vector2(Random.Range(0.18f, 0.82f), Random.Range(0.35f, 0.85f));
         worldVelocity = new Vector2(Random.Range(-0.8f, 0.8f), Random.Range(-0.4f, 0.4f));
         float size = Random.Range(0.35f, 0.75f);
-        generatedSprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f), 1f);
+        if (galaxy)
+        {
+            string[] pixels = { "....#....", "...###...", "...###...", ".#######.", "#########", ".#######.", "...###...", "...###...", "....#...." };
+            starTexture = new Texture2D(9, 9, TextureFormat.RGBA32, false);
+            starTexture.filterMode = FilterMode.Point;
+            starTexture.wrapMode = TextureWrapMode.Clamp;
+            for (int y = 0; y < 9; y++)
+                for (int x = 0; x < 9; x++)
+                    starTexture.SetPixel(x, y, pixels[y][x] == '.' ? Color.clear :
+                        Mathf.Abs(x - 4) + Mathf.Abs(y - 4) <= 2 ? Color.white : new Color(1f, 0.78f, 0.25f));
+            starTexture.Apply();
+            generatedSprite = Sprite.Create(starTexture, new Rect(0, 0, 9, 9), Vector2.one * 0.5f, 9f);
+        }
+        else generatedSprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f), 1f);
         square = gameObject.AddComponent<SpriteRenderer>(); square.sprite = generatedSprite; square.sortingOrder = 5;
         transform.localScale = Vector3.one * size;
         GameObject halo = new GameObject("Glow"); halo.transform.SetParent(transform, false); halo.transform.localScale = Vector3.one * 1.7f;
@@ -180,10 +202,16 @@ public class GoldyBounceSquare : MonoBehaviour
     {
         if (consumed || player == null || other.gameObject != player.gameObject || player.manager.isGameOver) return;
         consumed = true;
+        if (starTexture != null)
+        {
+            player.BoostUp(75f);
+            Destroy(gameObject);
+            return;
+        }
         Rigidbody2D target = player.GetComponent<Rigidbody2D>();
         target.linearVelocity = new Vector2(target.linearVelocity.x, 0f);
         target.AddForce(Vector2.up * player.LokiJumpImpulse, ForceMode2D.Impulse);
         Destroy(gameObject);
     }
-    private void OnDestroy() { if (generatedSprite != null) Destroy(generatedSprite); }
+    private void OnDestroy() { if (generatedSprite != null) Destroy(generatedSprite); if (starTexture != null) Destroy(starTexture); }
 }

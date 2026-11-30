@@ -2,12 +2,18 @@ using UnityEngine;
 
 public static class StoreProgress
 {
+    public const string Pixie = "Store.Pixie";
+    public const string Backpack = "Store.Backpack";
+    public const string AmuletSlot3 = "Store.AmuletSlot3";
     public const string Coins = "SaveCoins";
     public const string Bluey = "Bluey";
     public const string Breeze = "Store.Breeze";
     public const string Bouncy = "Store.Bouncy";
     public const string Bravy = "Store.Bravy";
     public const string Marinee = "Store.Marinee";
+    public const string Candy = "Store.Candy";
+    public const string Sky = "Store.Sky";
+    public const string Galaxy = "Store.Galaxy";
     public const string Goldy = "Store.Goldy";
     public const string Loki = "Store.Loki";
     public const string Hamburger = "Store.Hamburger";
@@ -25,6 +31,34 @@ public static class StoreProgress
     public const string AmuletSlot1 = "Store.AmuletSlot1";
     public const string AmuletSlot2 = "Store.AmuletSlot2";
 
+    public static int Price(string id) => id switch
+    {
+        Bluey => 0,
+        DoubleJump => 6,
+        Magnet => 12,
+        Breeze => 20,
+        PatrickTotem => 30,
+        Bouncy => 35,
+        Bravy => 70,
+        Cheese => 90,
+        Volty => 100,
+        Dash => 100,
+        Hamburger => 110,
+        Cyclops => 120,
+        Shadow => 150,
+        MoneyBag => 180,
+        Aspirator => 190,
+        Marinee => 200,
+        Pixie => 220,
+        Backpack => 300,
+        Loki => 350,
+        Sky => 360,
+        Goldy => 400,
+        Galaxy => 450,
+        Candy => 590,
+        _ => throw new System.ArgumentException("Unknown store item: " + id)
+    };
+
     public static bool IsOwned(string id)
     {
         return id == Bluey || PlayerPrefs.GetInt(id, 0) == 1;
@@ -34,12 +68,13 @@ public static class StoreProgress
     {
         return IsOwned(id) &&
                (PlayerPrefs.GetString(AmuletSlot1, "") == id ||
-                PlayerPrefs.GetString(AmuletSlot2, "") == id);
+                PlayerPrefs.GetString(AmuletSlot2, "") == id ||
+                IsOwned(Backpack) && PlayerPrefs.GetString(AmuletSlot3, "") == id);
     }
 
     public static bool IsMarble(string id)
     {
-        return id == Bluey || id == Breeze || id == Bouncy || id == Bravy || id == Volty || id == Marinee || id == Loki || id == Goldy;
+        return id == Bluey || id == Breeze || id == Bouncy || id == Bravy || id == Volty || id == Marinee || id == Loki || id == Goldy || id == Candy || id == Sky || id == Galaxy;
     }
 
     public static void ConfigureShadowPlatform(Collider2D platform)
@@ -54,18 +89,20 @@ public static class StoreProgress
 
     public static bool IsActiveAmulet(string id)
     {
-        return id == Cheese || id == Dash || id == Hamburger;
+        return id == Pixie || id == Cheese || id == Dash || id == Hamburger;
     }
 
-    public static bool UsesSecondaryActiveKey(string id)
-    {
-        string first = PlayerPrefs.GetString(AmuletSlot1, "");
-        return PlayerPrefs.GetString(AmuletSlot2, "") == id &&
-               IsActiveAmulet(first) && IsOwned(first);
-    }
+    public static readonly string[] SlotKeys = { AmuletSlot1, AmuletSlot2, AmuletSlot3 };
 
     public static int ActiveHudIndex(string id)
     {
-        return UsesSecondaryActiveKey(id) ? 1 : 0;
+        int index = 0;
+        foreach (string key in SlotKeys)
+        {
+            string charm = PlayerPrefs.GetString(key, "");
+            if (charm == id) return index;
+            if (IsActiveAmulet(charm) && IsOwned(charm)) index++;
+        }
+        return 0;
     }
 }

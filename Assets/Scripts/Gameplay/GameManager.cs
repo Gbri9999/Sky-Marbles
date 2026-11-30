@@ -63,6 +63,9 @@ public partial class GameManager : MonoBehaviour
     private bool voltyCoinBonus;
     private bool marineeEquipped;
     private bool lokiEquipped;
+    [SerializeField] private Sprite candyPad;
+    [SerializeField] private Sprite winnerPad;
+    private bool skyEquipped, candyEquipped, galaxyEquipped;
     private bool goldyEquipped;
     private bool moneyBagEquipped;
     private System.Random marineeRandom;
@@ -87,8 +90,13 @@ public partial class GameManager : MonoBehaviour
                          StoreProgress.Volty && StoreProgress.IsOwned(StoreProgress.Volty);
         marineeEquipped = PlayerPrefs.GetString(StoreProgress.SelectedCharacter, StoreProgress.Bluey) ==
                           StoreProgress.Marinee && StoreProgress.IsOwned(StoreProgress.Marinee);
-        lokiEquipped = PlayerPrefs.GetString(StoreProgress.SelectedCharacter, StoreProgress.Bluey) == StoreProgress.Loki && StoreProgress.IsOwned(StoreProgress.Loki);
-        goldyEquipped = PlayerPrefs.GetString(StoreProgress.SelectedCharacter, StoreProgress.Bluey) == StoreProgress.Goldy && StoreProgress.IsOwned(StoreProgress.Goldy);
+        string marble = PlayerPrefs.GetString(StoreProgress.SelectedCharacter, StoreProgress.Bluey);
+        if (!StoreProgress.IsOwned(marble)) marble = StoreProgress.Bluey;
+        skyEquipped = marble == StoreProgress.Sky;
+        candyEquipped = marble == StoreProgress.Candy;
+        galaxyEquipped = marble == StoreProgress.Galaxy;
+        lokiEquipped = skyEquipped || marble == StoreProgress.Loki;
+        goldyEquipped = galaxyEquipped || marble == StoreProgress.Goldy;
         moneyBagEquipped = StoreProgress.IsEquipped(StoreProgress.MoneyBag);
         marineeRandom = new System.Random(unchecked(seed ^ 0x3419A2));
         goldyCoinRandom = new System.Random(unchecked(seed ^ 0x674F1D));
@@ -302,6 +310,8 @@ public partial class GameManager : MonoBehaviour
         BoxCollider2D platformCollider = platformPrefab.GetComponent<BoxCollider2D>();
         float platformWidth = platformCollider != null
             ? platformCollider.size.x * Mathf.Abs(platformPrefab.transform.localScale.x) : 3f;
+        bool winnerChunk = skyEquipped && (startIndex / platformsPerChunk) % 2 == 1;
+        int padIndex = candyEquipped || winnerChunk ? goldyCoinRandom.Next(platformsPerChunk) : -1;
         const float edge = 4.7f;
         for (int i = 0; i < platformsPerChunk; i++)
         {
@@ -341,6 +351,12 @@ public partial class GameManager : MonoBehaviour
                         renderer.sprite = selectedWorld.platformSprite;
                 }
             }
+            if (i == padIndex)
+            {
+                generatedPlatform.AddComponent<MarbleJumpPad>().winner = winnerChunk;
+                generatedPlatform.transform.Find("Square").GetComponent<SpriteRenderer>().sprite =
+                    winnerChunk ? winnerPad : candyPad;
+            }
             StoreProgress.ConfigureShadowPlatform(generatedPlatform.GetComponent<Collider2D>());
 
             if (marineeEquipped && i % 3 == 1 && pufferFishAnimator != null)
@@ -368,16 +384,18 @@ public partial class GameManager : MonoBehaviour
                     // Spread the three coins across both the width and the gap above the platform.
                     float nextHeight = PlatformHeight(startIndex + i + 1);
                     float availableHeight = Mathf.Max(0f, nextHeight - height - 1.4f);
-                    int[] lanes = { 0, 1, 2 };
+                    int coinCount = galaxyEquipped ? 4 : 3;
+                    int[] lanes = new int[coinCount];
+                    for (int lane = 0; lane < coinCount; lane++) lanes[lane] = lane;
                     for (int lane = lanes.Length - 1; lane > 0; lane--)
                     {
                         int swap = goldyCoinRandom.Next(lane + 1);
                         (lanes[lane], lanes[swap]) = (lanes[swap], lanes[lane]);
                     }
-                    for (int coin = 0; coin < 3; coin++)
+                    for (int coin = 0; coin < coinCount; coin++)
                     {
-                        float coinHeight = height + 1f + availableHeight * (coin + 0.5f) / 3f;
-                        float laneFraction = (lanes[coin] + 0.2f + 0.6f * (float)goldyCoinRandom.NextDouble()) / 3f;
+                        float coinHeight = height + 1f + availableHeight * (coin + 0.5f) / coinCount;
+                        float laneFraction = (lanes[coin] + 0.2f + 0.6f * (float)goldyCoinRandom.NextDouble()) / coinCount;
                         float scatteredX = Mathf.Lerp(-edge + 0.6f, edge - 0.6f, laneFraction);
                         Instantiate(coinPrefab, new Vector3(scatteredX, coinHeight, 0f),
                             Quaternion.identity, coinContainer.transform);

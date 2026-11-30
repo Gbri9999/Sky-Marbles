@@ -40,13 +40,17 @@ public class LockerController : MonoBehaviour
     [SerializeField] private Sprite aspiratorIcon;
 
     [SerializeField] private Sprite lokiPortrait;
+    [SerializeField] private Sprite candyPortrait;
+    [SerializeField] private Sprite skyPortrait;
+    [SerializeField] private Sprite galaxyPortrait;
+    [SerializeField] private Sprite pixieIcon;
     [SerializeField] private Sprite goldyPortrait;
     [SerializeField] private Sprite hamburgerIcon;
     [SerializeField] private Sprite moneyBagIcon;
 
     private Sprite magnetIconSprite;
     private Image[] amuletCheeseShadows;
-    private string[] animatedAmuletIds = new string[2];
+    private string[] animatedAmuletIds = new string[3];
     private RectTransform carouselViewport;
     private RectTransform[] marbleRects;
     private Canvas rootCanvas;
@@ -56,10 +60,12 @@ public class LockerController : MonoBehaviour
     private bool carouselDragging;
     private const float CarouselSpacing = 105f;
 
-    private static readonly string[] SlotKeys = { StoreProgress.AmuletSlot1, StoreProgress.AmuletSlot2 };
+    private static readonly string[] SlotKeys = StoreProgress.SlotKeys;
 
     private void Awake()
     {
+        if (StoreProgress.IsOwned(StoreProgress.Backpack)) AddThirdSlot();
+        Array.Sort(CharmOptions, (a, b) => StoreProgress.Price(a).CompareTo(StoreProgress.Price(b)));
         magnetIconSprite = amuletSlots[0].magnetIcon.sprite;
         MarbleView template = marbles[2];
         List<MarbleView> views = new List<MarbleView>(marbles);
@@ -68,6 +74,10 @@ public class LockerController : MonoBehaviour
         views.Add(CreateMarbleView(template, StoreProgress.Marinee, marineePortrait));
         views.Add(CreateMarbleView(template, StoreProgress.Loki, lokiPortrait));
         views.Add(CreateMarbleView(template, StoreProgress.Goldy, goldyPortrait));
+        views.Add(CreateMarbleView(template, StoreProgress.Candy, candyPortrait));
+        views.Add(CreateMarbleView(template, StoreProgress.Sky, skyPortrait));
+        views.Add(CreateMarbleView(template, StoreProgress.Galaxy, galaxyPortrait));
+        views.Sort((a, b) => StoreProgress.Price(a.id).CompareTo(StoreProgress.Price(b.id)));
         marbles = views.ToArray();
         CreateMarbleCarousel();
         amuletCheeseShadows = new Image[amuletSlots.Length];
@@ -303,39 +313,63 @@ public class LockerController : MonoBehaviour
     private List<string> AvailableAmulets(int slot)
     {
         List<string> options = new List<string> { "" };
-        string other = PlayerPrefs.GetString(SlotKeys[1 - slot], "");
-        if (StoreProgress.IsOwned(StoreProgress.DoubleJump) && other != StoreProgress.DoubleJump)
-            options.Add(StoreProgress.DoubleJump);
-        if (StoreProgress.IsOwned(StoreProgress.Magnet) && other != StoreProgress.Magnet)
-            options.Add(StoreProgress.Magnet);
-        if (StoreProgress.IsOwned(StoreProgress.Aspirator) && other != StoreProgress.Aspirator)
-            options.Add(StoreProgress.Aspirator);
-        if (StoreProgress.IsOwned(StoreProgress.PatrickTotem) && other != StoreProgress.PatrickTotem)
-            options.Add(StoreProgress.PatrickTotem);
-        if (StoreProgress.IsOwned(StoreProgress.Cheese) && other != StoreProgress.Cheese)
-            options.Add(StoreProgress.Cheese);
-        if (StoreProgress.IsOwned(StoreProgress.Cyclops) && other != StoreProgress.Cyclops)
-            options.Add(StoreProgress.Cyclops);
-        if (StoreProgress.IsOwned(StoreProgress.Dash) && other != StoreProgress.Dash)
-            options.Add(StoreProgress.Dash);
-        if (StoreProgress.IsOwned(StoreProgress.Shadow) && other != StoreProgress.Shadow)
-            options.Add(StoreProgress.Shadow);
-        if (StoreProgress.IsOwned(StoreProgress.Hamburger) && other != StoreProgress.Hamburger) options.Add(StoreProgress.Hamburger);
-        if (StoreProgress.IsOwned(StoreProgress.MoneyBag) && other != StoreProgress.MoneyBag) options.Add(StoreProgress.MoneyBag);
+        foreach (string id in CharmOptions)
+        {
+            if (!StoreProgress.IsOwned(id)) continue;
+            bool used = false;
+            for (int i = 0; i < amuletSlots.Length; i++)
+                if (i != slot && PlayerPrefs.GetString(SlotKeys[i], "") == id) used = true;
+            if (!used) options.Add(id);
+        }
         return options;
+    }
+
+    private static readonly string[] CharmOptions = { StoreProgress.DoubleJump, StoreProgress.Magnet,
+        StoreProgress.Aspirator, StoreProgress.PatrickTotem, StoreProgress.Cheese, StoreProgress.Cyclops,
+        StoreProgress.Dash, StoreProgress.Shadow, StoreProgress.Hamburger, StoreProgress.MoneyBag, StoreProgress.Pixie };
+
+    private void AddThirdSlot()
+    {
+        Transform canvas = amuletSlots[0].previous.transform.parent;
+        foreach (string part in new[] { "Amulet Slot", "Selector", "Previous", "Next" })
+        {
+            var first = (RectTransform)canvas.Find(part + " 1");
+            var second = (RectTransform)canvas.Find(part + " 2");
+            var third = Instantiate(second, canvas);
+            third.name = part + " 3";
+            int row = 0;
+            foreach (var rect in new[] { first, second, third })
+            {
+                rect.localScale = Vector3.one * 0.67f;
+                rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, 92f - 100f * row++);
+            }
+        }
+        Transform slot = canvas.Find("Amulet Slot 3");
+        slot.Find("Slot Title").GetComponent<TMP_Text>().text = "CHARM 3";
+        var view = new AmuletView {
+            nameLabel = canvas.Find("Selector 3/Selected Amulet").GetComponent<TMP_Text>(),
+            magnetIcon = slot.Find("Magnet Icon").GetComponent<Image>(),
+            jumpIcon = slot.Find("Double Jump Icon").GetComponent<TMP_Text>(),
+            previous = canvas.Find("Previous 3").GetComponent<Button>(),
+            next = canvas.Find("Next 3").GetComponent<Button>()
+        };
+        view.previous.onClick = new Button.ButtonClickedEvent();
+        view.next.onClick = new Button.ButtonClickedEvent();
+        view.previous.onClick.AddListener(() => CycleAmulet(2, -1));
+        view.next.onClick.AddListener(() => CycleAmulet(2, 1));
+        Array.Resize(ref amuletSlots, 3);
+        amuletSlots[2] = view;
     }
 
     private void CleanInvalidEquipment()
     {
-        for (int i = 0; i < 2; i++)
+        var seen = new HashSet<string>();
+        for (int i = 0; i < amuletSlots.Length; i++)
         {
             string id = PlayerPrefs.GetString(SlotKeys[i], "");
-            if (id != "" && !StoreProgress.IsOwned(id)) PlayerPrefs.SetString(SlotKeys[i], "");
+            if (!StoreProgress.IsOwned(id) || Array.IndexOf(CharmOptions, id) < 0 || !seen.Add(id))
+                PlayerPrefs.DeleteKey(SlotKeys[i]);
         }
-
-        string first = PlayerPrefs.GetString(SlotKeys[0], "");
-        if (first != "" && first == PlayerPrefs.GetString(SlotKeys[1], ""))
-            PlayerPrefs.SetString(SlotKeys[1], "");
         PlayerPrefs.Save();
     }
 
@@ -343,13 +377,7 @@ public class LockerController : MonoBehaviour
     {
         string selected = PlayerPrefs.GetString(StoreProgress.SelectedCharacter, StoreProgress.Bluey);
         if (!IsMarbleOwned(selected)) selected = StoreProgress.Bluey;
-        selectedMarbleLabel.text = selected == StoreProgress.Breeze ? "BREEZE" :
-                                   selected == StoreProgress.Bouncy ? "BOUNCY" :
-                                   selected == StoreProgress.Bravy ? "BRAVY" :
-                                   selected == StoreProgress.Volty ? "VOLTY" :
-                                   selected == StoreProgress.Goldy ? "GOLDY" :
-                                   selected == StoreProgress.Loki ? "LOKI" :
-                                   selected == StoreProgress.Marinee ? "MARINEE" : "BLUEY";
+        selectedMarbleLabel.text = selected.Replace("Store.", "").ToUpperInvariant();
 
         foreach (MarbleView marble in marbles)
         {
@@ -360,12 +388,13 @@ public class LockerController : MonoBehaviour
             marble.slotPreview.SetActive(selected == marble.id);
         }
 
-        for (int i = 0; i < 2; i++)
+        for (int i = 0; i < amuletSlots.Length; i++)
         {
             List<string> options = AvailableAmulets(i);
             string id = PlayerPrefs.GetString(SlotKeys[i], "");
             AmuletView view = amuletSlots[i];
-            view.nameLabel.text = id == StoreProgress.Hamburger ? "HAMBURGER" :
+            view.nameLabel.text = id == StoreProgress.Pixie ? "PIXIE" :
+                                  id == StoreProgress.Hamburger ? "HAMBURGER" :
                                   id == StoreProgress.MoneyBag ? "MONEY BAG" :
                                   id == StoreProgress.DoubleJump ? "DOUBLE JUMP" :
                                   id == StoreProgress.Magnet ? "MAGNET" :
@@ -376,7 +405,8 @@ public class LockerController : MonoBehaviour
                                   id == StoreProgress.Dash ? "DASH" :
                                   id == StoreProgress.Shadow ? "SHADOW" : "EMPTY";
             view.jumpIcon.gameObject.SetActive(id == StoreProgress.DoubleJump);
-            view.magnetIcon.sprite = id == StoreProgress.Hamburger ? hamburgerIcon :
+            view.magnetIcon.sprite = id == StoreProgress.Pixie ? pixieIcon :
+                                     id == StoreProgress.Hamburger ? hamburgerIcon :
                                      id == StoreProgress.MoneyBag ? moneyBagIcon :
                                      id == StoreProgress.Aspirator ? aspiratorIcon :
                                      id == StoreProgress.PatrickTotem ? patrickTotemIcon :
@@ -392,7 +422,7 @@ public class LockerController : MonoBehaviour
                     UiSpriteAnimation.Attach(view.magnetIcon, view.magnetIcon.sprite);
                 animatedAmuletIds[i] = id;
             }
-            view.magnetIcon.gameObject.SetActive(id == StoreProgress.Hamburger || id == StoreProgress.MoneyBag || id == StoreProgress.Magnet ||
+            view.magnetIcon.gameObject.SetActive(id == StoreProgress.Pixie || id == StoreProgress.Hamburger || id == StoreProgress.MoneyBag || id == StoreProgress.Magnet ||
                                                  id == StoreProgress.Aspirator ||
                                                  id == StoreProgress.PatrickTotem ||
                                                  id == StoreProgress.Cheese ||

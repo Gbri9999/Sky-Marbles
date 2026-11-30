@@ -31,3 +31,9 @@ MonoBehaviour:
     firstFrame: {fileID: 4644447613663070010, guid: 6b59f9b470fa54745a69af17a1d361f3, type: 3}
   - id: Goldy
     firstFrame: {fileID: 5188892510768893655, guid: aefc9daa56b9645fa88e5bc2942fc254, type: 3}
+  - id: Candy
+    firstFrame: {fileID: -321728399860189432, guid: b9f77c98cf5704fba8ceb2b7b2fe707c, type: 3}
+  - id: Sky
+    firstFrame: {fileID: -6003121971053714522, guid: 6d92f5ed479bd4ab2a1465479c2c88fb, type: 3}
+  - id: Galaxy
+    firstFrame: {fileID: 3616938639334898282, guid: d306f0294bda9493fa1a4663623fbe06, type: 3}

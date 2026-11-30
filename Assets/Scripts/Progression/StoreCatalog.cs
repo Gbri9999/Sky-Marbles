@@ -28,6 +28,11 @@ public class StoreCatalog : MonoBehaviour
     [SerializeField] private Sprite aspiratorIcon;
 
     [SerializeField] private Sprite lokiPortrait;
+    [SerializeField] private Sprite candyPortrait;
+    [SerializeField] private Sprite skyPortrait;
+    [SerializeField] private Sprite galaxyPortrait;
+    [SerializeField] private Sprite pixieIcon;
+    [SerializeField] private Sprite backpackIcon;
     [SerializeField] private Sprite goldyPortrait;
     [SerializeField] private Sprite hamburgerIcon;
     [SerializeField] private Sprite moneyBagIcon;
@@ -39,31 +44,37 @@ public class StoreCatalog : MonoBehaviour
 
     private void Awake()
     {
+        foreach (Item item in items) item.price = StoreProgress.Price(item.id);
         List<Item> catalog = new List<Item>(items);
-        catalog.Add(CreateItem(items[2], StoreProgress.Bravy, 70, "Bravy", bravyPortrait,
+        catalog.Add(CreateItem(items[2], StoreProgress.Bravy, "Bravy", bravyPortrait,
             "STRONGER JUMP.\nBALANCED GRAVITY.", 3));
-        catalog.Add(CreateItem(items[2], StoreProgress.Volty, 100, "Volty", voltyPortrait,
+        catalog.Add(CreateItem(items[2], StoreProgress.Volty, "Volty", voltyPortrait,
             "12% STRONGER JUMP, 2X SPEED.\nFLOATY FALL + EXTRA JUMP.", 4));
-        catalog.Add(CreateItem(items[2], StoreProgress.Marinee, 200, "Marinee", marineePortrait,
+        catalog.Add(CreateItem(items[2], StoreProgress.Marinee, "Marinee", marineePortrait,
             "LOW GRAVITY + TWO AIR JUMPS.\nMORE COINS AND BOUNCY FISH!", -1));
-        catalog.Add(CreateItem(items[5], StoreProgress.Cheese, 90, "Cheese", cheeseIcon,
+        catalog.Add(CreateItem(items[5], StoreProgress.Cheese, "Cheese", cheeseIcon,
             "SUMMON A BOUNCY CHEESE BED.", -1));
-        catalog.Add(CreateItem(items[5], StoreProgress.Cyclops, 120, "Cyclops", cyclopsIcon,
+        catalog.Add(CreateItem(items[5], StoreProgress.Cyclops, "Cyclops", cyclopsIcon,
             "FOLLOWING COMPANION.\nBOUNCE ON IT AGAIN AND AGAIN.", -1));
-        catalog.Add(CreateItem(items[5], StoreProgress.Dash, 100, "Dash", dashIcon,
+        catalog.Add(CreateItem(items[5], StoreProgress.Dash, "Dash", dashIcon,
             "AIM WITH WASD OR ARROWS.\nDASH AND REBOUND.", -1));
-        catalog.Add(CreateItem(items[4], StoreProgress.Aspirator, 190, "Vaccum", aspiratorIcon,
+        catalog.Add(CreateItem(items[4], StoreProgress.Aspirator, "Vaccum", aspiratorIcon,
             "PULL COINS FROM ACROSS THE MAP.\nEXTRA VERTICAL RANGE.", -1));
-        catalog.Add(CreateItem(items[5], StoreProgress.Shadow, 150, "Shadow", shadowIcon,
+        catalog.Add(CreateItem(items[5], StoreProgress.Shadow, "Shadow", shadowIcon,
             "PASS THROUGH PLATFORMS.\nLAND ON THEM FROM ABOVE.", -1));
-        catalog.Add(CreateItem(items[2], StoreProgress.Loki, 350, "Loki", lokiPortrait,
+        catalog.Add(CreateItem(items[2], StoreProgress.Loki, "Loki", lokiPortrait,
             "TRIPLE JUMP AND TUFFY PARRY.\nMORE COINS AND MAGIC SPARKLES.", -1));
-        catalog.Add(CreateItem(items[2], StoreProgress.Goldy, 400, "Goldy", goldyPortrait,
+        catalog.Add(CreateItem(items[2], StoreProgress.Goldy, "Goldy", goldyPortrait,
             "4 AIR JUMPS, STRONGER BOUNCE.\nTRIPLE BASE COINS + TUFFY PARRY.", -1));
-        catalog.Add(CreateItem(items[5], StoreProgress.Hamburger, 110, "Hamburger", hamburgerIcon,
+        catalog.Add(CreateItem(items[5], StoreProgress.Hamburger, "Hamburger", hamburgerIcon,
             "FLY FOR 4 SECONDS.\n16 SECOND RECHARGE.", -1));
-        catalog.Add(CreateItem(items[5], StoreProgress.MoneyBag, 180, "Money Bag", moneyBagIcon,
+        catalog.Add(CreateItem(items[5], StoreProgress.MoneyBag, "Money Bag", moneyBagIcon,
             "+20% COIN CHANCE EVERY TWO FLOORS.", -1));
+        catalog.Add(CreateItem(items[2], StoreProgress.Candy, "Candy", candyPortrait, "CANDY BOOST PADS AND CANDY DROPS.", -1));
+        catalog.Add(CreateItem(items[2], StoreProgress.Sky, "Sky", skyPortrait, "LOKI POWERS + AUTOMATIC 90m WINNER PADS.", -1));
+        catalog.Add(CreateItem(items[2], StoreProgress.Galaxy, "Galaxy", galaxyPortrait, "PULL COINS + RIDE STARS UP 75m.", -1));
+        catalog.Add(CreateItem(items[5], StoreProgress.Pixie, "Pixie", pixieIcon, "JUMP 120 METERS. RECHARGES IN 30s.", -1));
+        catalog.Add(CreateItem(items[5], StoreProgress.Backpack, "Backpack", backpackIcon, "PERMANENT THIRD CHARM SLOT.", -1));
         catalog.Sort((a, b) =>
         {
             int priceOrder = a.price.CompareTo(b.price);
@@ -78,9 +89,10 @@ public class StoreCatalog : MonoBehaviour
         SelectCategory(Category.General);
     }
 
-    private Item CreateItem(Item template, string id, int price, string displayName,
+    private Item CreateItem(Item template, string id, string displayName,
         Sprite portrait, string description, int siblingIndex)
     {
+        int price = StoreProgress.Price(id);
         Transform sourceCard = template.button.transform.parent;
         GameObject card = Instantiate(sourceCard.gameObject, sourceCard.parent);
         card.name = displayName;
@@ -93,7 +105,7 @@ public class StoreCatalog : MonoBehaviour
         Animator animator = image.GetComponent<Animator>();
         if (animator != null) animator.enabled = false;
         image.sprite = portrait;
-        if (id == StoreProgress.Goldy || id == StoreProgress.Loki || id == StoreProgress.Hamburger || id == StoreProgress.MoneyBag || id == StoreProgress.Bravy || id == StoreProgress.Volty || id == StoreProgress.Marinee || id == StoreProgress.Cyclops || id == StoreProgress.Dash || id == StoreProgress.Shadow) UiSpriteAnimation.Attach(image, portrait);
+        if (StoreProgress.IsMarble(id) || id == StoreProgress.Hamburger || id == StoreProgress.MoneyBag || id == StoreProgress.Cyclops || id == StoreProgress.Dash || id == StoreProgress.Shadow) UiSpriteAnimation.Attach(image, portrait);
         if (id == StoreProgress.Cheese) CreateCheeseShadow(image);
 
         Button button = card.GetComponentInChildren<Button>(true);

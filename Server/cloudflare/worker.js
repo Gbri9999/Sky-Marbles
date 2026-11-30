@@ -1,7 +1,7 @@
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Max-Age': '86400' };
 const json = (body, status = 200) => Response.json(body, { status, headers: { ...cors, 'Cache-Control': 'no-store' } });
 const hash = async value => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))), b => b.toString(16).padStart(2, '0')).join('');
-const marbles = new Set(['Bluey','Breeze','Bouncy','Bravy','Volty','Marinee','Loki','Goldy']);
+const marbles = new Set(['Bluey','Breeze','Bouncy','Bravy','Volty','Marinee','Loki','Goldy', 'Candy', 'Sky', 'Galaxy']);
 async function mail(env) {
   if (!env.RESEND_API_KEY || !env.MAIL_FROM) return;
   const { results } = await env.DB.prepare('SELECT id,body,event_key FROM outbox WHERE sent=0 ORDER BY id LIMIT 10').all();

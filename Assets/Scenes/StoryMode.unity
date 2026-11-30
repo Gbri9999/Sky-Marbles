@@ -1809,6 +1809,8 @@ MonoBehaviour:
   pitEvents: []
   finalPlatformPrefab: {fileID: 9160109116882813552, guid: 1dd2eb502ccdc7d4a93a84e37b7dd19a, type: 3}
   pufferFishAnimator: {fileID: 9100000, guid: 997d73509a6bc4c77afbf186aa21bd53, type: 2}
+  candyPad: {fileID: 1316840203577782381, guid: 5892b71f975274c74aae77327924cf0f, type: 3}
+  winnerPad: {fileID: -5930278776435249669, guid: f516b9bf9c76a4d4abdf97122def4c28, type: 3}
   enemySpawner: {fileID: 504585785}
 --- !u!114 &504585779
 MonoBehaviour:
@@ -8488,6 +8490,12 @@ MonoBehaviour:
   bravyJumpMultiplier: 1.15
   groundCheckDistance: 0.12
   hamburgerIcon: {fileID: -1595998989223354662, guid: 2cb156efb04e246e6b53a4931b8835dd, type: 3}
+  pixieIcon: {fileID: 1792538982691073040, guid: 560a39f65069c40d9bd14e1f6213aa4f, type: 3}
+  candySprites:
+  - {fileID: -6676428707845722138, guid: 532e5499363fe4917a2ea1e42a278881, type: 3}
+  - {fileID: 2467425448536259788, guid: 532e5499363fe4917a2ea1e42a278881, type: 3}
+  - {fileID: -10731787584829240, guid: 532e5499363fe4917a2ea1e42a278881, type: 3}
+  - {fileID: -3957658957549487364, guid: 532e5499363fe4917a2ea1e42a278881, type: 3}
   inSector: 0
   alreadyJumped: 0
 --- !u!4 &2051445795
@@ -8590,6 +8598,9 @@ MonoBehaviour:
   marinee: {fileID: 9100000, guid: 1c74908260dfa418e82530945fae8d57, type: 2}
   loki: {fileID: 9100000, guid: 33aec3afe3b9140619457dcaa4ae21e0, type: 2}
   goldy: {fileID: 9100000, guid: 76599bfca8ef47e48821da0025cd4c21, type: 2}
+  galaxy: {fileID: 9100000, guid: d5af22671ce244f368912e622ab89466, type: 2}
+  sky: {fileID: 9100000, guid: a194bf35a29e6490182caba9f55f4edb, type: 2}
+  candy: {fileID: 9100000, guid: d1c5aafc7028241e78cd5a011871927b, type: 2}
 --- !u!95 &2051445801
 Animator:
   serializedVersion: 7

@@ -565,6 +565,10 @@ MonoBehaviour:
   aspiratorIcon: {fileID: 5533207599503002932, guid: af68ccc24b5de499099df9f252370276, type: 3}
   lokiPortrait: {fileID: 4644447613663070010, guid: 6b59f9b470fa54745a69af17a1d361f3, type: 3}
   goldyPortrait: {fileID: 5188892510768893655, guid: aefc9daa56b9645fa88e5bc2942fc254, type: 3}
+  pixieIcon: {fileID: 1792538982691073040, guid: 560a39f65069c40d9bd14e1f6213aa4f, type: 3}
+  galaxyPortrait: {fileID: 3616938639334898282, guid: d306f0294bda9493fa1a4663623fbe06, type: 3}
+  skyPortrait: {fileID: -6003121971053714522, guid: 6d92f5ed479bd4ab2a1465479c2c88fb, type: 3}
+  candyPortrait: {fileID: -321728399860189432, guid: b9f77c98cf5704fba8ceb2b7b2fe707c, type: 3}
   hamburgerIcon: {fileID: -1595998989223354662, guid: 2cb156efb04e246e6b53a4931b8835dd, type: 3}
   moneyBagIcon: {fileID: -4523217728425661029, guid: 7e609dc9dcb3544b29ef4456b2100a81, type: 3}
 --- !u!114 &85237510

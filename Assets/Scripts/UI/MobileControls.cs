@@ -20,7 +20,7 @@ public class MobileControls : MonoBehaviour, IPointerDownHandler, IDragHandler, 
     public static Vector2 Aim { get; private set; }
     public static bool JumpHeld { get; private set; }
     private static bool jumpPressed;
-    private static readonly bool[] activePressed = new bool[2];
+    private static readonly bool[] activePressed = new bool[3];
     private RectTransform joystick;
     private RectTransform knob;
     private int pointerId = int.MinValue;
@@ -32,7 +32,7 @@ public class MobileControls : MonoBehaviour, IPointerDownHandler, IDragHandler, 
     private void Start()
     {
         Aim = Vector2.zero; JumpHeld = false; jumpPressed = false;
-        activePressed[0] = activePressed[1] = false;
+        System.Array.Clear(activePressed, 0, activePressed.Length);
         Canvas canvas = GameObject.Find("Coin Text").GetComponentInParent<Canvas>();
         root = new GameObject("Mobile Controls", typeof(RectTransform));
         RectTransform parent = root.GetComponent<RectTransform>();
@@ -49,12 +49,29 @@ public class MobileControls : MonoBehaviour, IPointerDownHandler, IDragHandler, 
         var jumpInput = jump.gameObject.AddComponent<MobileAction>(); jumpInput.kind = 0;
 
     }
+    public static bool ActivePressed(string id, PlayerController player)
+    {
+        int index = StoreProgress.ActiveHudIndex(id);
+        var keyboard = UnityEngine.InputSystem.Keyboard.current;
+        bool tap = ConsumeActive(index);
+        bool key = keyboard != null && (index == 0 ? keyboard.eKey.wasPressedThisFrame :
+            index == 1 ? keyboard.leftShiftKey.wasPressedThisFrame || keyboard.rightShiftKey.wasPressedThisFrame :
+            keyboard.qKey.wasPressedThisFrame);
+        return player.HasJumpedManually && (tap || key);
+    }
+
+    public static string ActiveLabel(string id)
+    {
+        int index = StoreProgress.ActiveHudIndex(id);
+        return IsMobile ? "TAP" : index == 0 ? "E" : index == 1 ? "SHIFT" : "Q";
+    }
+
     public static void ConfigureActiveHud(RectTransform hud, int index)
     {
         hud.anchorMin = hud.anchorMax = new Vector2(1f, 0f);
         hud.pivot = new Vector2(0.5f, 0.5f);
         // Center the ring where the old action button was.
-        hud.anchoredPosition = new Vector2(-64f, 185f - index * 95f - 12f * 0.7f);
+        hud.anchoredPosition = new Vector2(-64f, 90f + index * 95f - 12f * 0.7f);
         hud.localScale = Vector3.one * 0.7f;
         Image hitArea = hud.gameObject.AddComponent<Image>();
         hitArea.color = Color.clear;
@@ -101,10 +118,10 @@ public class MobileControls : MonoBehaviour, IPointerDownHandler, IDragHandler, 
         Aim = Vector2.zero;
         JumpHeld = false;
         jumpPressed = false;
-        activePressed[0] = activePressed[1] = false;
+        System.Array.Clear(activePressed, 0, activePressed.Length);
         if (knob != null) knob.anchoredPosition = Vector2.zero;
     }
-    private void OnDestroy() { Aim = Vector2.zero; JumpHeld = false; jumpPressed = false; activePressed[0] = activePressed[1] = false; if (root != null) Destroy(root); }
+    private void OnDestroy() { Aim = Vector2.zero; JumpHeld = false; jumpPressed = false; System.Array.Clear(activePressed, 0, activePressed.Length); if (root != null) Destroy(root); }
 }
 
 public class MobileJoystick : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
