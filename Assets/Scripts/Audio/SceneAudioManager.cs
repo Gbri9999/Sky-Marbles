@@ -23,6 +23,7 @@ public class SceneAudioManager : MonoBehaviour
 
     private AudioSource musicSource;
     private AudioSource buttonSource;
+    public void SetChaseIntensity(float intensity) => musicSource.pitch = Mathf.Lerp(1f, 1.12f, Mathf.Clamp01(intensity));
 
     private void Awake()
     {

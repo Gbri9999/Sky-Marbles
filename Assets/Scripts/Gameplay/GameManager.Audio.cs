@@ -40,6 +40,14 @@ public partial class GameManager
         if (jumpSpeedLines != null) jumpSpeedLines.Play();
     }
 
+    public void PlayChaseWarning() => PlayGameplaySound(warningSound);
+
+    public void PlayDiveFeedback()
+    {
+        PlayPufferFishBounceFeedback();
+        cameraMovement?.Shake(.12f, .08f);
+    }
+
     public void PlayLaserImpactSound()
     {
         PlayGameplaySound(laserImpactSound);

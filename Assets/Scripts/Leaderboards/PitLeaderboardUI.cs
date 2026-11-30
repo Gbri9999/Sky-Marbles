@@ -13,6 +13,7 @@ public class PitLeaderboardUI : MonoBehaviour
     private PitLeaderboardClient client;
     private PitLeaderboardAssets assets;
     private RectTransform modal;
+    public bool HasOpenPanel => modal != null;
     private GameManager manager;
     private TMP_Text meters;
     private Button trophyButton, medalButton;
@@ -45,7 +46,8 @@ public class PitLeaderboardUI : MonoBehaviour
         canvasObject.transform.SetParent(transform, false);
         Canvas canvas = canvasObject.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 200;
         CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(800, 480); scaler.matchWidthOrHeight = 0.5f;
+        scaler.referenceResolution = new Vector2(800, 480);
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         root = canvasObject.GetComponent<RectTransform>();
         if (SceneManager.GetActiveScene().name == "Home")
         {
@@ -133,6 +135,7 @@ public class PitLeaderboardUI : MonoBehaviour
     {
         if (modal != null) return;
         modal = Panel("THE PIT  /  TOP 100");
+        Text(modal, "Finish first for a chance to win $20.", new Vector2(76, -178), new Vector2(470, 38), 17);
         TMP_Text status = Text(modal, "Loading...", new Vector2(0, 30), new Vector2(650, 60), 19);
         StartCoroutine(LoadBoard(status));
     }
@@ -169,10 +172,30 @@ public class PitLeaderboardUI : MonoBehaviour
             }
         });
     }
+    private IEnumerator RecordConfetti(RectTransform card)
+    {
+        var pixels = new RectTransform[24];
+        for (int i = 0; i < pixels.Length; i++)
+        {
+            pixels[i] = Rect(card, "Confetti", Vector2.zero, new Vector2(4, 6));
+            var image = pixels[i].gameObject.AddComponent<Image>();
+            image.color = i % 2 == 0 ? Color.yellow : Color.cyan;
+            image.raycastTarget = false;
+        }
+        for (float t = 0; card != null && t < 1.1f; t += Time.unscaledDeltaTime)
+        {
+            for (int i = 0; i < pixels.Length; i++)
+                pixels[i].anchoredPosition = new Vector2((i - 11.5f) * 24 + Mathf.Sin(t * 8 + i) * 8, 138 - (110 + i % 5 * 17) * t * t);
+            yield return null;
+        }
+        foreach (var pixel in pixels) if (pixel != null) Destroy(pixel.gameObject);
+    }
+
     public void Record(int distance, string marble, Action finish)
     {
         PitLeaderboardData.SaveRecord(distance, marble);
         modal = Panel("CONGRATULATIONS!");
+        StartCoroutine(RecordConfetti(modal));
         Text(modal, "NEW PERSONAL BEST", new Vector2(0, 112), new Vector2(500, 24), 14).color = new Color(0.65f, 0.87f, 0.96f);
         Text(modal, distance + " m", new Vector2(0, 75), new Vector2(390, 50), 32).color = new Color(1, 0.8f, 0.42f);
         if (assets != null)

@@ -80,10 +80,15 @@ public class LockerController : MonoBehaviour
         views.Sort((a, b) => StoreProgress.Price(a.id).CompareTo(StoreProgress.Price(b.id)));
         marbles = views.ToArray();
         CreateMarbleCarousel();
-        CreateLoadingCarousel();
+        if (!SandboxSession.Active) CreateLoadingCarousel();
         amuletCheeseShadows = new Image[amuletSlots.Length];
         for (int i = 0; i < amuletSlots.Length; i++)
             amuletCheeseShadows[i] = CreateCheeseShadow(amuletSlots[i].magnetIcon);
+        if (!SandboxSession.Active && PlayerPrefs.HasKey(StoreProgress.NewLockerItem))
+        {
+            PlayerPrefs.DeleteKey(StoreProgress.NewLockerItem);
+            ProgressBackup.Save();
+        }
     }
 
     private MarbleView CreateMarbleView(MarbleView template, string id, Sprite portraitSprite)
@@ -122,7 +127,7 @@ public class LockerController : MonoBehaviour
 
     private void OnEnable()
     {
-        CleanInvalidEquipment();
+        if (!SandboxSession.Active) CleanInvalidEquipment();
         Refresh();
     }
 
@@ -173,7 +178,7 @@ public class LockerController : MonoBehaviour
             button.onClick.AddListener(() => {
                 selected = (selected + direction + options.Count) % options.Count;
                 PlayerPrefs.SetString(MarbleRewards.Selection,options[selected]);
-                PlayerPrefs.Save();
+                ProgressBackup.Save();
                 RefreshScreen();
             });
         }
@@ -211,7 +216,7 @@ public class LockerController : MonoBehaviour
             marbleRects[i] = card;
         }
 
-        string selected = PlayerPrefs.GetString(StoreProgress.SelectedCharacter, StoreProgress.Bluey);
+        string selected = StoreProgress.Equipment(StoreProgress.SelectedCharacter, StoreProgress.Bluey);
         int selectedIndex = Array.FindIndex(marbles, marble => marble.id == selected);
         if (selectedIndex < 0 || !IsMarbleOwned(marbles[selectedIndex].id)) selectedIndex = 0;
         carouselPosition = carouselTarget = selectedIndex;
@@ -332,8 +337,7 @@ public class LockerController : MonoBehaviour
     {
         if (!IsMarbleOwned(id)) return;
 
-        PlayerPrefs.SetString(StoreProgress.SelectedCharacter, id);
-        PlayerPrefs.Save();
+        StoreProgress.Equip(StoreProgress.SelectedCharacter, id);
         int selectedIndex = Array.FindIndex(marbles, marble => marble.id == id);
         if (selectedIndex >= 0 && !carouselDragging)
         {
@@ -351,13 +355,12 @@ public class LockerController : MonoBehaviour
     private void CycleAmulet(int slot, int direction)
     {
         List<string> options = AvailableAmulets(slot);
-        int current = options.IndexOf(PlayerPrefs.GetString(SlotKeys[slot], ""));
+        int current = options.IndexOf(StoreProgress.Equipment(SlotKeys[slot], ""));
         if (current < 0) current = 0;
         int next = (current + direction + options.Count) % options.Count;
         string chosen = options[next];
 
-        PlayerPrefs.SetString(SlotKeys[slot], chosen);
-        PlayerPrefs.Save();
+        StoreProgress.Equip(SlotKeys[slot], chosen);
         Refresh();
     }
 
@@ -369,7 +372,7 @@ public class LockerController : MonoBehaviour
             if (!StoreProgress.IsOwned(id)) continue;
             bool used = false;
             for (int i = 0; i < amuletSlots.Length; i++)
-                if (i != slot && PlayerPrefs.GetString(SlotKeys[i], "") == id) used = true;
+                if (i != slot && StoreProgress.Equipment(SlotKeys[i], "") == id) used = true;
             if (!used) options.Add(id);
         }
         return options;
@@ -417,16 +420,16 @@ public class LockerController : MonoBehaviour
         var seen = new HashSet<string>();
         for (int i = 0; i < amuletSlots.Length; i++)
         {
-            string id = PlayerPrefs.GetString(SlotKeys[i], "");
+            string id = StoreProgress.Equipment(SlotKeys[i], "");
             if (!StoreProgress.IsOwned(id) || Array.IndexOf(CharmOptions, id) < 0 || !seen.Add(id))
                 PlayerPrefs.DeleteKey(SlotKeys[i]);
         }
-        PlayerPrefs.Save();
+        ProgressBackup.Save();
     }
 
     private void Refresh()
     {
-        string selected = PlayerPrefs.GetString(StoreProgress.SelectedCharacter, StoreProgress.Bluey);
+        string selected = StoreProgress.Equipment(StoreProgress.SelectedCharacter, StoreProgress.Bluey);
         if (!IsMarbleOwned(selected)) selected = StoreProgress.Bluey;
         selectedMarbleLabel.text = selected.Replace("Store.", "").ToUpperInvariant();
 
@@ -442,7 +445,7 @@ public class LockerController : MonoBehaviour
         for (int i = 0; i < amuletSlots.Length; i++)
         {
             List<string> options = AvailableAmulets(i);
-            string id = PlayerPrefs.GetString(SlotKeys[i], "");
+            string id = StoreProgress.Equipment(SlotKeys[i], "");
             AmuletView view = amuletSlots[i];
             view.nameLabel.text = id == StoreProgress.Pixie ? "PIXIE" :
                                   id == StoreProgress.Hamburger ? "HAMBURGER" :

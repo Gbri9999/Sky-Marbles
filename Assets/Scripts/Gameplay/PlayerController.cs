@@ -10,6 +10,45 @@ public class PlayerController : MonoBehaviour
     public GameManager manager;
 
     private bool isGrounded;
+    private int pianoNote;
+    private BouncePixels bouncePixels;
+    private bool diveQueued, diving;
+    private float moveOrigin;
+    private int lesson;
+    public bool ControlsReady => lesson >= 4;
+    public int Lesson => lesson;
+    public const string LessonKey = "Tutorial.Controls.v1";
+
+    private void AdvanceLesson(int next)
+    {
+        if (lesson != next - 1) return;
+        lesson = next;
+        PlayerPrefs.SetInt(LessonKey, next);
+        ProgressBackup.Save();
+    }
+
+    public void SkipTutorial()
+    {
+        if (ControlsReady) return;
+        lesson = 4;
+        PlayerPrefs.SetInt(LessonKey, lesson);
+        ProgressBackup.Save();
+        RewardOverlay.Load("Home");
+    }
+
+    private bool DivePressed(Keyboard keyboard)
+    {
+        if (keyboard != null && (keyboard.sKey.wasPressedThisFrame || keyboard.downArrowKey.wasPressedThisFrame)) return true;
+        var screen = Touchscreen.current;
+        if (screen == null) return false;
+        foreach (var touch in screen.touches)
+        {
+            if (!touch.press.wasReleasedThisFrame) continue;
+            Vector2 travel = touch.position.ReadValue() - touch.startPosition.ReadValue();
+            if (-travel.y > Mathf.Max(32f, Screen.height * .055f) && -travel.y > Mathf.Abs(travel.x)) return true;
+        }
+        return false;
+    }
 
     public float naturalBounceForce = 6f;
     public float bounceforce = 6f;
@@ -73,6 +112,8 @@ public class PlayerController : MonoBehaviour
 
     public bool HasJumpedManually { get; private set; }
     public bool alreadyJumped;
+    private float startingHeight;
+    private const float AutomaticRunStartHeight = 5f;
     private bool isDead;
     private bool isLevelComplete;
     public int LastHorizontalDirection => lastHorizontalDirection;
@@ -86,12 +127,18 @@ public class PlayerController : MonoBehaviour
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        bouncePixels = gameObject.AddComponent<BouncePixels>();
+        startingHeight = rb.position.y;
+        moveOrigin = rb.position.x;
+        lesson = PlayerPrefs.GetInt(LessonKey, 0);
+        if (gameObject.scene.name == "Main") AdvanceLesson(1);
+        else lesson = 4;
         rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
         normalGravityScale = rb.gravityScale;
         playerCollider = GetComponent<Collider2D>();
         shadowEquipped = StoreProgress.IsEquipped(StoreProgress.Shadow);
         patrickTotemEquipped = StoreProgress.IsEquipped(StoreProgress.PatrickTotem);
-        string marble = PlayerPrefs.GetString(StoreProgress.SelectedCharacter, StoreProgress.Bluey);
+        string marble = StoreProgress.Equipment(StoreProgress.SelectedCharacter, StoreProgress.Bluey);
         if (!StoreProgress.IsOwned(marble)) marble = StoreProgress.Bluey;
         extraJumpsPerLanding = marble == StoreProgress.Bouncy && StoreProgress.IsOwned(StoreProgress.Bouncy) ? 2 : 0;
         if (marble == StoreProgress.Volty)
@@ -157,6 +204,7 @@ public class PlayerController : MonoBehaviour
         if(isDead || isLevelComplete) return;
 
         Keyboard keyboard = Keyboard.current;
+        if (Time.timeScale > 0f && DivePressed(keyboard)) diveQueued = true;
         if (MobileControls.IsMobile)
         {
             direction = MobileControls.Aim.x > 0.2f ? 1 : MobileControls.Aim.x < -0.2f ? -1 : 0;
@@ -224,6 +272,10 @@ public class PlayerController : MonoBehaviour
 
     void FixedUpdate()
     {
+        // Automatic bounces can carry the player upward without a manual jump.
+        if (!alreadyJumped && !isDead && !isLevelComplete && rb.position.y >= startingHeight + AutomaticRunStartHeight)
+            alreadyJumped = true;
+
         for (int i = boostPlatforms.Count - 1; i >= 0; i--)
         {
             Collider2D platform = boostPlatforms[i];
@@ -252,6 +304,16 @@ public class PlayerController : MonoBehaviour
             velocityRef = 0f;
         }
 
+        if (lesson == 1 && direction != 0 && Mathf.Abs(rb.position.x - moveOrigin) >= .35f) AdvanceLesson(2);
+        if (diveQueued)
+        {
+            diveQueued = false;
+            if (!isGrounded && !diving && boostHeight <= 0f)
+            {
+                diving = true;
+                rb.linearVelocity = new Vector2(rb.linearVelocity.x, Mathf.Min(rb.linearVelocity.y, -14f));
+            }
+        }
         if (boostHeight > 0f)
         {
             float duration = (platformBoost ? 2f : 1.5f) * boostHeight / PeakBoostSpeed;
@@ -310,16 +372,38 @@ public class PlayerController : MonoBehaviour
                     : coyoteFromCyclops ? bounceforce * jumpForceMultiplier * 0.5f
                     : naturalBounceForce * jumpForceMultiplier;
                 var pad = supportingPlatform != null ? supportingPlatform.GetComponent<MarbleJumpPad>() : null;
-                if (pad != null)
+                if (pad != null && pad.kind == MarbleJumpPad.Kind.Piano)
                 {
-                    if (pad.winner)
-                    {
-                        BoostUp(90f, fromPlatform: true);
-                        return;
-                    }
+                    pad.PlayNote(pianoNote);
+                    pianoNote = (pianoNote + 1) % 5;
+                }
+                else pianoNote = 0;
+
+                if (pad != null && pad.kind == MarbleJumpPad.Kind.Winner)
+                {
+                    diving = false;
+                    BoostUp(90f, fromPlatform: true);
+                    manager?.TriggerWinnerRain();
+                    return;
+                }
+                if (pad != null && pad.kind == MarbleJumpPad.Kind.Crayon)
+                {
+                    landingImpulse = Mathf.Max(landingImpulse, bounceforce * jumpForceMultiplier) * 1.8f;
+                    pad.BreakCrayon();
+                }
+                if (pad != null && pad.kind == MarbleJumpPad.Kind.Candy)
+                {
                     landingImpulse = 4f * LokiJumpImpulse;
                     jumpUsedSinceLanding = true;
                     jumpBufferCounter = 0f;
+                }
+                bouncePixels.Bounce(diving, new Vector3(rb.position.x, playerCollider.bounds.min.y, transform.position.z));
+                if (diving)
+                {
+                    diving = false;
+                    landingImpulse = Mathf.Max(landingImpulse, bounceforce * jumpForceMultiplier * 1.65f);
+                    AdvanceLesson(4);
+                    manager?.PlayDiveFeedback();
                 }
                 rb.AddForce(Vector2.up * landingImpulse * frostJumpMultiplier, ForceMode2D.Impulse);
                 if (coyoteFromCyclops && lastHorizontalDirection != 0)
@@ -343,6 +427,7 @@ public class PlayerController : MonoBehaviour
             if (lokiEquipped) LokiSparkle.Play(transform.position);
             if (jumpBufferCounter > 0f && manager != null) manager.PlayJumpFeedback();
 
+            AdvanceLesson(3);
             HasJumpedManually = true;
             alreadyJumped = true;
             jumpUsedSinceLanding = true;
@@ -358,6 +443,7 @@ public class PlayerController : MonoBehaviour
             rb.AddForce(Vector2.up * bounceforce * jumpForceMultiplier * airJumpScale * frostJumpMultiplier, ForceMode2D.Impulse);
             if (marineeEquipped || lokiEquipped) { marineeAirJumpsUsed++; if (lokiEquipped) LokiSparkle.Play(transform.position); else MarineeSparkle.Play(transform.position); }
             if (manager != null) manager.PlayJumpFeedback();
+            AdvanceLesson(3);
             HasJumpedManually = true;
             alreadyJumped = true;
             if (candyEquipped)
@@ -444,7 +530,7 @@ public class PlayerController : MonoBehaviour
             if(hitCollider == null || hitCollider.attachedRigidbody == rb)
                 continue;
 
-            if (shadowEquipped && hitCollider.CompareTag("Platforms") &&
+            if ((shadowEquipped || hitCollider.usedByEffector) && hitCollider.CompareTag("Platforms") &&
                 playerCollider.bounds.min.y < hitCollider.bounds.max.y - 0.04f)
                 continue;
             if(hitCollider.CompareTag("Floor") || hitCollider.CompareTag("Platforms") ||
@@ -486,6 +572,7 @@ public class PlayerController : MonoBehaviour
         if(!isDead && (other.CompareTag("Enemy") || other.CompareTag("Attack") ||(manager != null && manager.IsLaser(other))))
         {
             TuffyController tuffy = other.GetComponentInParent<TuffyController>();
+            if (tuffy != null && !ControlsReady) return;
             if (tuffy != null && (lokiEquipped || goldyEquipped || candyEquipped) && Time.time >= lokiParryReady)
             {
                 lokiParryReady = Time.time + (candyEquipped ? 4f : goldyEquipped ? 2f : 3f);

@@ -68,7 +68,7 @@ public class EnemySpawner : MonoBehaviour
 
         if (player == null || playerController == null) return;
 
-        if (!playerController.alreadyJumped) return;
+        if (!playerController.ControlsReady || !playerController.alreadyJumped) return;
 
         float spawnInterval = Mathf.Max(minimumSpawnInterval, baseSpawnDistance - (difficulty - 1) * distanceReductionPerDifficulty);
         float distanceTravelled = player.position.y - lastSpawnHeight;

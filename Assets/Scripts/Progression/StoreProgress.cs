@@ -5,6 +5,7 @@ public static class StoreProgress
     public const string Pixie = "Store.Pixie";
     public const string Backpack = "Store.Backpack";
     public const string AmuletSlot3 = "Store.AmuletSlot3";
+    public const string NewLockerItem = "Locker.NewPurchase";
     public const string Coins = "SaveCoins";
     public const string Bluey = "Bluey";
     public const string Breeze = "Store.Breeze";
@@ -59,17 +60,39 @@ public static class StoreProgress
         _ => throw new System.ArgumentException("Unknown store item: " + id)
     };
 
+    private static readonly string[] Purchasable = { DoubleJump, Magnet, Breeze, PatrickTotem, Bouncy, Bravy, Cheese, Volty, Dash, Hamburger, Cyclops, Shadow, MoneyBag, Aspirator, Marinee, Pixie, Backpack, Loki, Sky, Goldy, Galaxy, Candy };
+
+    public static bool CanBuySomething()
+    {
+        int coins = PlayerPrefs.GetInt(Coins);
+        foreach (string item in Purchasable)
+            if (!IsOwned(item) && coins >= Price(item)) return true;
+        return false;
+    }
+
+    public static string Equipment(string key, string fallback = "")
+    {
+        if (SandboxSession.Active) return SandboxSession.Equipment.TryGetValue(key, out string value) ? value : fallback;
+        return PlayerPrefs.GetString(key, fallback);
+    }
+
+    public static void Equip(string key, string value)
+    {
+        if (SandboxSession.Active) SandboxSession.Equipment[key] = value;
+        else { PlayerPrefs.SetString(key, value); ProgressBackup.Save(); }
+    }
+
     public static bool IsOwned(string id)
     {
-        return id == Bluey || PlayerPrefs.GetInt(id, 0) == 1;
+        return (!string.IsNullOrEmpty(id) && SandboxSession.Active) || id == Bluey || PlayerPrefs.GetInt(id, 0) == 1;
     }
 
     public static bool IsEquipped(string id)
     {
         return IsOwned(id) &&
-               (PlayerPrefs.GetString(AmuletSlot1, "") == id ||
-                PlayerPrefs.GetString(AmuletSlot2, "") == id ||
-                IsOwned(Backpack) && PlayerPrefs.GetString(AmuletSlot3, "") == id);
+               (Equipment(AmuletSlot1) == id ||
+                Equipment(AmuletSlot2) == id ||
+                IsOwned(Backpack) && Equipment(AmuletSlot3) == id);
     }
 
     public static bool IsMarble(string id)
@@ -99,7 +122,7 @@ public static class StoreProgress
         int index = 0;
         foreach (string key in SlotKeys)
         {
-            string charm = PlayerPrefs.GetString(key, "");
+            string charm = Equipment(key);
             if (charm == id) return index;
             if (IsActiveAmulet(charm) && IsOwned(charm)) index++;
         }

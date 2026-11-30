@@ -48,11 +48,14 @@ public class WorldCarousel : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         RectTransform rect = label.GetComponent<RectTransform>();
         rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
         rect.anchoredPosition = new Vector2(0, -138);
-        rect.sizeDelta = new Vector2(300, 24);
+        rect.sizeDelta = new Vector2(400, 28);
         counter = label.GetComponent<TMP_Text>();
-        if (sample != null) counter.font = sample.font;
+        StoryCardVisuals.ApplyFont(counter);
         counter.alignment = TextAlignmentOptions.Center;
-        counter.fontSize = 15;
+        counter.fontSize = 13;
+        counter.enableAutoSizing = true;
+        counter.fontSizeMin = 10;
+        counter.fontSizeMax = 13;
         counter.color = new Color(0.7f, 0.87f, 0.96f);
         counter.raycastTarget = false;
         Show();
@@ -76,7 +79,7 @@ public class WorldCarousel : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         RectTransform tr = text.GetComponent<RectTransform>();
         tr.anchorMin = Vector2.zero; tr.anchorMax = Vector2.one; tr.offsetMin = tr.offsetMax = Vector2.zero;
         TMP_Text tmp = text.GetComponent<TMP_Text>();
-        if (sample != null) tmp.font = sample.font;
+        StoryCardVisuals.ApplyFont(tmp);
         tmp.text = symbol; tmp.fontSize = 35; tmp.alignment = TextAlignmentOptions.Center; tmp.raycastTarget = false;
         return button;
     }

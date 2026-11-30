@@ -23,11 +23,11 @@ public static class PitLeaderboardData
         try { return new MailAddress(value).Address == value && value.Contains("."); }
         catch { return false; }
     }
-    public static void SaveProfile(PitProfile profile) { PlayerPrefs.SetString(ProfileKey, JsonUtility.ToJson(profile)); PlayerPrefs.Save(); }
+    public static void SaveProfile(PitProfile profile) { PlayerPrefs.SetString(ProfileKey, JsonUtility.ToJson(profile)); ProgressBackup.Save(); }
     public static PitSubmission Pending => JsonUtility.FromJson<PitSubmission>(PlayerPrefs.GetString(PendingKey, "{}"));
     public static string SelectedMarble()
     {
-        string selected = PlayerPrefs.GetString(StoreProgress.SelectedCharacter, StoreProgress.Bluey);
+        string selected = StoreProgress.Equipment(StoreProgress.SelectedCharacter, StoreProgress.Bluey);
         if (!StoreProgress.IsMarble(selected) || !StoreProgress.IsOwned(selected)) return "Bluey";
         return selected.StartsWith("Store.") ? selected.Substring(6) : selected;
     }
@@ -40,7 +40,7 @@ public static class PitLeaderboardData
         {
             pending.marble = SelectedMarble();
             PlayerPrefs.SetString(PendingKey, JsonUtility.ToJson(pending));
-            PlayerPrefs.Save();
+            ProgressBackup.Save();
         }
         return pending;
     }
@@ -49,10 +49,10 @@ public static class PitLeaderboardData
         if (meters <= PlayerPrefs.GetInt(BestKey, 0)) return;
         PlayerPrefs.SetInt(BestKey, meters);
         PlayerPrefs.SetString(PendingKey, JsonUtility.ToJson(new PitSubmission { runId = Guid.NewGuid().ToString("N"), meters = meters, marble = marble }));
-        PlayerPrefs.Save();
+        ProgressBackup.Save();
     }
     public static void ClearPending(string runId)
     {
-        if (Pending.runId == runId) { PlayerPrefs.DeleteKey(PendingKey); PlayerPrefs.Save(); }
+        if (Pending.runId == runId) { PlayerPrefs.DeleteKey(PendingKey); ProgressBackup.Save(); }
     }
 }

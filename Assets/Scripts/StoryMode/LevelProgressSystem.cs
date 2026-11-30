@@ -37,7 +37,7 @@ public static class LevelProgressSystem
             CompletedLevelPrefix + level.levelNumber, 1
         );
 
-        PlayerPrefs.Save();
+        ProgressBackup.Save();
     }
 
     public static void ClearProgress()
@@ -47,6 +47,6 @@ public static class LevelProgressSystem
             PlayerPrefs.DeleteKey(CompletedLevelPrefix + i);
         }
 
-        PlayerPrefs.Save();
+        ProgressBackup.Save();
     }
 }

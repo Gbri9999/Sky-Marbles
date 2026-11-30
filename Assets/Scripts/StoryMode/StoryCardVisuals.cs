@@ -9,6 +9,20 @@ public static class StoryCardVisuals
     public static readonly Color Gold = new Color(1f, 0.8f, 0.45f);
     public static readonly Color Muted = new Color(0.5f, 0.59f, 0.72f);
 
+    public static TMP_FontAsset PixelFont
+    {
+        get
+        {
+            var assets = Resources.Load<PitLeaderboardAssets>("PitLeaderboardAssets");
+            return assets != null ? assets.noticeFont : null;
+        }
+    }
+
+    public static void ApplyFont(TMP_Text text)
+    {
+        if (text != null && PixelFont != null) text.font = PixelFont;
+    }
+
     public static void Apply(Button button, TMP_Text label, Color accent)
     {
         if (button.image != null)
@@ -24,6 +38,7 @@ public static class StoryCardVisuals
         colors.pressedColor = new Color(0.5f, 0.72f, 0.85f);
         colors.disabledColor = new Color(0.7f, 0.72f, 0.8f, 1f);
         button.colors = colors;
+        ApplyFont(label);
         label.color = new Color(0.9f, 0.94f, 1f);
         label.alignment = TextAlignmentOptions.Center;
         label.enableAutoSizing = true;

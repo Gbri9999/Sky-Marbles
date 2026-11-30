@@ -19,7 +19,7 @@ public class GoldyAtmosphere : MonoBehaviour
     public void Initialize(PlayerController owner)
     {
         player = owner;
-        galaxy = PlayerPrefs.GetString(StoreProgress.SelectedCharacter) == StoreProgress.Galaxy;
+        galaxy = StoreProgress.Equipment(StoreProgress.SelectedCharacter, StoreProgress.Bluey) == StoreProgress.Galaxy;
         startingHeight = player.transform.position.y;
         view = Camera.main;
         if (view == null) return;

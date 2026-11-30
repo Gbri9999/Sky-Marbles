@@ -71,12 +71,12 @@ public class HomeSettingsMenu : MonoBehaviour
 
     private void OnDisable()
     {
-        PlayerPrefs.Save();
+        ProgressBackup.Save();
     }
 
     private void OnApplicationPause(bool paused)
     {
-        if (paused) PlayerPrefs.Save();
+        if (paused) ProgressBackup.Save();
     }
 
     private void BuildMenuButton()
@@ -126,7 +126,7 @@ public class HomeSettingsMenu : MonoBehaviour
         CreatePreferenceButton(card, "MILESTONES", "Settings.Milestones", -42f);
         CreatePreferenceButton(card, "ACHIEVEMENTS", "Settings.Achievements", -86f);
 
-        CreateTextButton(card, "Delete Save Data", "DELETE SAVE DATA", Center,
+        if (!SandboxSession.Active) CreateTextButton(card, "Delete Save Data", "DELETE SAVE DATA", Center,
             new Vector2(0f, -157f), new Vector2(276f, 45f), DeepInk, Pink, ShowDeleteConfirmation);
         statusText = CreateText("Status", card, "COINS, ITEMS AND PROGRESS", 11f, Cyan,
             TextAlignmentOptions.Center, Center, Center, Center,
@@ -143,7 +143,7 @@ public class HomeSettingsMenu : MonoBehaviour
         button.onClick.AddListener(() =>
         {
             PlayerPrefs.SetInt(key, PlayerPrefs.GetInt(key, 1) == 1 ? 0 : 1);
-            PlayerPrefs.Save();
+            ProgressBackup.Save();
             RefreshLabel();
         });
         RefreshLabel();
@@ -241,7 +241,7 @@ public class HomeSettingsMenu : MonoBehaviour
             menuButton.gameObject.SetActive(true);
             Select(menuButton);
         }
-        PlayerPrefs.Save();
+        ProgressBackup.Save();
     }
 
     private void ShowDeleteConfirmation()

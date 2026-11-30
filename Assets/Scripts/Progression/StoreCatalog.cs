@@ -220,9 +220,10 @@ public class StoreCatalog : MonoBehaviour
 
         PlayerPrefs.SetInt(StoreProgress.Coins, coins - item.price);
         PlayerPrefs.SetInt(id, 1);
+        PlayerPrefs.SetInt(StoreProgress.NewLockerItem, 1);
         messageLabel.text = "UNLOCKED!";
 
-        PlayerPrefs.Save();
+        ProgressBackup.Save();
         Refresh();
     }
 

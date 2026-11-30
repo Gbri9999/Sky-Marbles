@@ -48,7 +48,7 @@ public static class WorldUnlockSystem
             WorldUnlockedPrefix + world.worldNumber, 1
         );
 
-        PlayerPrefs.Save();
+        ProgressBackup.Save();
 
         return true;
     }
@@ -60,6 +60,6 @@ public static class WorldUnlockSystem
             PlayerPrefs.DeleteKey(WorldUnlockedPrefix + i);
         }
 
-        PlayerPrefs.Save();
+        ProgressBackup.Save();
     }
 }

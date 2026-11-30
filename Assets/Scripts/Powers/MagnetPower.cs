@@ -16,7 +16,7 @@ public class MagnetPower : MonoBehaviour
     private void Awake()
     {
         galaxy = StoreProgress.IsOwned(StoreProgress.Galaxy) &&
-            PlayerPrefs.GetString(StoreProgress.SelectedCharacter) == StoreProgress.Galaxy;
+            StoreProgress.Equipment(StoreProgress.SelectedCharacter, StoreProgress.Bluey) == StoreProgress.Galaxy;
         equipped = StoreProgress.IsEquipped(StoreProgress.Magnet);
         aspiratorEquipped = StoreProgress.IsEquipped(StoreProgress.Aspirator);
         coinFilter = new ContactFilter2D();

@@ -49,6 +49,10 @@ public class WorldSelectionUI : MonoBehaviour
         ConfigureBackButton(worldDataPanel.transform);
         ConfigureBackButton(levelsPanel.transform);
         if (worlds != null) ConfigureBackButton(worlds);
+        foreach (TMP_Text text in worldDataPanel.GetComponentsInChildren<TMP_Text>(true)) StoryCardVisuals.ApplyFont(text);
+        foreach (TMP_Text text in levelsPanel.GetComponentsInChildren<TMP_Text>(true)) StoryCardVisuals.ApplyFont(text);
+        if (worlds != null)
+            foreach (TMP_Text text in worlds.GetComponentsInChildren<TMP_Text>(true)) StoryCardVisuals.ApplyFont(text);
     }
 
     private void AddMarbleBackground(RectTransform parent, int seed, bool lively)

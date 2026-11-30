@@ -4,19 +4,25 @@ public static class GameSaveSystem
 {
     private const string LoreCompletedSceneKey = "Lore.CompletedScene";
 
+    public static bool LoreCompleted => PlayerPrefs.HasKey(LoreCompletedSceneKey);
+
     public static void MarkLoreCompleted(int sceneIndex)
     {
         PlayerPrefs.SetInt(LoreCompletedSceneKey, sceneIndex);
-        PlayerPrefs.Save();
+        ProgressBackup.Save();
     }
 
     public static void ClearSaveData()
     {
+        ProgressBackup.BeginReset();
+        PlayerPrefs.DeleteKey(PlayerController.LessonKey);
+        PlayerPrefs.DeleteKey(RunGuide.MenuKey);
         PlayerPrefs.DeleteKey(StoreProgress.Pixie);
         PlayerPrefs.DeleteKey(StoreProgress.Backpack);
         PlayerPrefs.DeleteKey(StoreProgress.AmuletSlot3);
         MarbleRewards.Clear();
         PlayerPrefs.DeleteKey(StoreProgress.Coins);
+        PlayerPrefs.DeleteKey(StoreProgress.NewLockerItem);
         PlayerPrefs.DeleteKey(StoreProgress.Breeze);
         PlayerPrefs.DeleteKey(StoreProgress.Bouncy);
         PlayerPrefs.DeleteKey(StoreProgress.Bravy);
@@ -43,6 +49,6 @@ public static class GameSaveSystem
         PlayerPrefs.DeleteKey(LoreCompletedSceneKey);
         WorldUnlockSystem.ClearUnlocks();
         LevelProgressSystem.ClearProgress();
-        PlayerPrefs.Save();
+        ProgressBackup.EndReset();
     }
 }

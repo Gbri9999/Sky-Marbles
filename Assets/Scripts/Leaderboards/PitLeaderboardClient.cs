@@ -54,7 +54,7 @@ public class PitLeaderboardClient : MonoBehaviour
             else
             {
                 Error = "Record saved on this device. Online sync will retry later.";
-                Debug.LogWarning("The Pit: score sync failed (HTTP " + request.responseCode + "). " + request.error);
+                Debug.LogWarning("The Pit: score sync failed (HTTP " + request.responseCode + "). " + request.error + " Response: " + request.downloadHandler.text);
             }
             busy = false;
             done?.Invoke(success);

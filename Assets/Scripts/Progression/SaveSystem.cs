@@ -13,6 +13,12 @@ public class SaveSystem : MonoBehaviour
 
     private void Awake()
     {
+        if (gameObject.scene.name == SandboxSession.Run)
+        {
+            savingDisabled = true;
+            coinText.text = "SANDBOX";
+            return;
+        }
         LoadData();
         loaded = true;
     }
@@ -21,7 +27,7 @@ public class SaveSystem : MonoBehaviour
     {
         if (savingDisabled) return;
         PlayerPrefs.SetInt(StoreProgress.Coins, manager.coins);
-        PlayerPrefs.Save();
+        ProgressBackup.Save();
     }
 
     public void LoadData()

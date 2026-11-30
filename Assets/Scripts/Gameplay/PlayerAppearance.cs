@@ -18,12 +18,12 @@ public class PlayerAppearance : MonoBehaviour
     [SerializeField] private RuntimeAnimatorController galaxy;
     private void Awake()
     {
-        string selected = PlayerPrefs.GetString(StoreProgress.SelectedCharacter, StoreProgress.Bluey);
+        string selected = StoreProgress.Equipment(StoreProgress.SelectedCharacter, StoreProgress.Bluey);
         RuntimeAnimatorController chosen = bluey;
 
-        if (selected == StoreProgress.Breeze && PlayerPrefs.GetInt(StoreProgress.Breeze, 0) == 1)
+        if (selected == StoreProgress.Breeze && StoreProgress.IsOwned(StoreProgress.Breeze))
             chosen = breeze;
-        else if (selected == StoreProgress.Bouncy && PlayerPrefs.GetInt(StoreProgress.Bouncy, 0) == 1)
+        else if (selected == StoreProgress.Bouncy && StoreProgress.IsOwned(StoreProgress.Bouncy))
             chosen = bouncy;
         else if (selected == StoreProgress.Bravy && StoreProgress.IsOwned(StoreProgress.Bravy))
             chosen = bravy;

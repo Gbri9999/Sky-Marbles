@@ -55,6 +55,7 @@ public class LoreController : MonoBehaviour
     private AudioSource audioSource;
     private float nextSfxTime;
     private bool transitionTriggered;
+    private Button skipButton;
 
     private readonly List<GraphicState> loreGraphicStates = new List<GraphicState>(8);
     private readonly List<AudioState> loreAudioStates = new List<AudioState>(4);
@@ -80,6 +81,7 @@ public class LoreController : MonoBehaviour
         }
 
         EnsureContinuePrompt();
+        EnsureSkipButton();
         SetContinuePromptVisible(false);
     }
 
@@ -245,13 +247,13 @@ public class LoreController : MonoBehaviour
         int targetSceneIndex = FindNextSceneIndex();
         if (targetSceneIndex < 0 || targetSceneIndex == SceneManager.GetActiveScene().buildIndex)
         {
-            Debug.LogError($"LoreController: target scene '{nextSceneName}' is missing from Build Settings or points back to Lore.", this);
+            Debug.LogError($"LoreController: target scene '{Destination}' is missing from Build Settings or points back to Lore.", this);
             yield break;
         }
 
         transitionTriggered = true;
 
-        if (string.Equals(nextSceneName, "Home", StringComparison.Ordinal))
+        if (string.Equals(Destination, "Home", StringComparison.Ordinal))
         {
             GameManager.ConfigureNextSceneIntroFade(nextSceneIntroFadeDuration, nextSceneIntroFadeSteps);
             GameManager.ConfigureNextSceneIntroAudioFade(nextSceneIntroFadeDuration);
@@ -283,6 +285,62 @@ public class LoreController : MonoBehaviour
         SetFadeAlpha(1f);
 
         LoadNextSceneDirect(targetSceneIndex);
+    }
+
+    private void EnsureSkipButton()
+    {
+        RectTransform parent = ResolvePromptParent();
+        if (parent == null) return;
+
+        GameObject buttonObject = new GameObject("SkipButton", typeof(RectTransform), typeof(Image), typeof(Button));
+        buttonObject.transform.SetParent(parent, false);
+        RectTransform buttonRect = buttonObject.GetComponent<RectTransform>();
+        buttonRect.anchorMin = new Vector2(1f, 1f);
+        buttonRect.anchorMax = new Vector2(1f, 1f);
+        buttonRect.pivot = new Vector2(1f, 1f);
+        buttonRect.anchoredPosition = new Vector2(-40f, -28f);
+        buttonRect.sizeDelta = new Vector2(150f, 52f);
+
+        Image background = buttonObject.GetComponent<Image>();
+        background.color = new Color(0.12f, 0.1f, 0.16f, 0.8f);
+        skipButton = buttonObject.GetComponent<Button>();
+        skipButton.targetGraphic = background;
+        skipButton.onClick.AddListener(SkipLore);
+
+        GameObject labelObject = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+        labelObject.transform.SetParent(buttonObject.transform, false);
+        TextMeshProUGUI label = labelObject.GetComponent<TextMeshProUGUI>();
+        if (displayText != null)
+        {
+            label.font = displayText.font;
+            label.fontSharedMaterial = displayText.fontSharedMaterial;
+        }
+        label.text = "SKIP";
+        label.fontSize = 22f;
+        label.alignment = TextAlignmentOptions.Center;
+        label.color = Color.white;
+        label.raycastTarget = false;
+        RectTransform labelRect = label.rectTransform;
+        labelRect.anchorMin = Vector2.zero;
+        labelRect.anchorMax = Vector2.one;
+        labelRect.offsetMin = Vector2.zero;
+        labelRect.offsetMax = Vector2.zero;
+    }
+
+    private void SkipLore()
+    {
+        if (transitionTriggered) return;
+        int targetSceneIndex = FindNextSceneIndex();
+        if (targetSceneIndex < 0 || targetSceneIndex == SceneManager.GetActiveScene().buildIndex)
+        {
+            Debug.LogError($"LoreController: target scene '{Destination}' is missing from Build Settings or points back to Lore.", this);
+            return;
+        }
+
+        StopAllCoroutines();
+        skipButton.interactable = false;
+        SetContinuePromptVisible(false);
+        StartCoroutine(FinalizeLoreTransition());
     }
 
     private void EnsureContinuePrompt()
@@ -382,6 +440,7 @@ public class LoreController : MonoBehaviour
         CacheSingleGraphic(displayImage);
         CacheSingleGraphic(displayText);
         CacheSingleGraphic(continuePromptText);
+        if (skipButton != null) CacheGraphicsFromRoot(skipButton.transform);
     }
 
     private void CacheGraphicsFromRoot(Transform root)
@@ -461,10 +520,12 @@ public class LoreController : MonoBehaviour
         }
     }
 
+    private string Destination => !GameSaveSystem.LoreCompleted && !PlayerPrefs.HasKey(PlayerController.LessonKey) ? "Main" : nextSceneName;
+
     private int FindNextSceneIndex()
     {
-        if (string.IsNullOrWhiteSpace(nextSceneName)) return -1;
-        string targetName = nextSceneName.Trim();
+        if (string.IsNullOrWhiteSpace(Destination)) return -1;
+        string targetName = Destination.Trim();
 
         for (int i = 0; i < SceneManager.sceneCountInBuildSettings; i++)
         {

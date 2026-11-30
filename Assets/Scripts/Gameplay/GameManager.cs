@@ -13,6 +13,8 @@ public partial class GameManager : MonoBehaviour
 
     public float heightChunkDifference;
 
+    [SerializeField] private GameObject[] sandboxPlatforms;
+    private bool sandbox;
     private int currentChunk = 0;
     private const int platformsPerChunk = 10;
 
@@ -81,17 +83,19 @@ public partial class GameManager : MonoBehaviour
 
     void Start()
     {
+        sandbox = gameObject.scene.name == SandboxSession.Run;
+        if (sandbox) timeBetweenEvents = SandboxSession.Interval;
         if (useRandomSeed) seed = System.Guid.NewGuid().GetHashCode();
         ConfigureEnemySpawner();
         platformRandom = new System.Random(unchecked(seed ^ 0x51A73E2D));
         eventRandom = new System.Random(unchecked(seed ^ 0x2B19C4F7));
         playerController = player.GetComponent<PlayerController>();
         pitRunMarble = PitLeaderboardData.SelectedMarble();
-        voltyCoinBonus = PlayerPrefs.GetString(StoreProgress.SelectedCharacter, StoreProgress.Bluey) ==
+        voltyCoinBonus = StoreProgress.Equipment(StoreProgress.SelectedCharacter, StoreProgress.Bluey) ==
                          StoreProgress.Volty && StoreProgress.IsOwned(StoreProgress.Volty);
-        marineeEquipped = PlayerPrefs.GetString(StoreProgress.SelectedCharacter, StoreProgress.Bluey) ==
+        marineeEquipped = StoreProgress.Equipment(StoreProgress.SelectedCharacter, StoreProgress.Bluey) ==
                           StoreProgress.Marinee && StoreProgress.IsOwned(StoreProgress.Marinee);
-        string marble = PlayerPrefs.GetString(StoreProgress.SelectedCharacter, StoreProgress.Bluey);
+        string marble = StoreProgress.Equipment(StoreProgress.SelectedCharacter, StoreProgress.Bluey);
         if (!StoreProgress.IsOwned(marble)) marble = StoreProgress.Bluey;
         skyEquipped = marble == StoreProgress.Sky;
         candyEquipped = marble == StoreProgress.Candy;
@@ -108,6 +112,7 @@ public partial class GameManager : MonoBehaviour
         warningText = warningPanel.GetComponentInChildren<TMP_Text>();
         warningPanel.alpha = 0f;
         if(victoryUI != null) victoryUI.gameObject.SetActive(false);
+        gameObject.AddComponent<RunGuide>().Initialize(playerController, warningPanel);
         InitializeAltitudeMilestones();
         if (isStoryMode) InitializeStoryTimer();
         GenerateChunk(currentChunk * platformsPerChunk);
@@ -121,7 +126,7 @@ public partial class GameManager : MonoBehaviour
 
         UpdateAltitudeMilestones();
 
-        if (isStoryMode && playerController.alreadyJumped)
+        if (isStoryMode && playerController.ControlsReady && playerController.alreadyJumped)
         {
             storyTimeRemaining = Mathf.Max(0f, storyTimeRemaining - Time.deltaTime);
             UpdateStoryTimer();
@@ -136,7 +141,7 @@ public partial class GameManager : MonoBehaviour
 
         if (nextEvent == 0f)
         {
-            if (playerController.alreadyJumped)
+            if (playerController.ControlsReady && playerController.alreadyJumped)
                 ScheduleNextEvent();
         }
         else if (Time.time >= nextEvent)
@@ -165,6 +170,7 @@ public partial class GameManager : MonoBehaviour
 
     private void ScheduleNextEvent()
     {
+        if (sandbox) { nextEvent = Time.time + SandboxSession.Interval; return; }
         float frequencyMultiplier = isStoryMode && selectedLevel != null
             ? Mathf.Max(0.1f, selectedLevel.eventFrequencyMultiplier)
             : 1f;
@@ -176,6 +182,11 @@ public partial class GameManager : MonoBehaviour
 
     private string GetRandomEventID()
     {
+        if (sandbox)
+        {
+            int index = SandboxSession.Events.Pick(eventRandom);
+            return index < 0 ? null : SandboxSession.EventIds[index];
+        }
         EventData[] availableEvents;
 
         if (isStoryMode)
@@ -298,6 +309,7 @@ public partial class GameManager : MonoBehaviour
 
     private float PlatformHeight(int index)
     {
+        if (sandbox) return index * SandboxSession.Spacing;
         // Use the original spacing after 1000 meters, without a gap at the transition.
         float easierSpacing = heightChunkDifference * 0.9f;
         float transitionIndex = (startingAltitude + 1000f) / easierSpacing;
@@ -337,7 +349,8 @@ public partial class GameManager : MonoBehaviour
             Vector3 pos = new Vector3(x, height, 0f);
             float coinX = Mathf.Lerp(-edge, edge, (float)platformRandom.NextDouble());
 
-            GameObject generatedPlatform = Instantiate(platformPrefab, pos, Quaternion.identity, platformContainer.transform);
+            var prefab = sandbox ? sandboxPlatforms[SandboxSession.Platforms.Pick(platformRandom)] : platformPrefab;
+            GameObject generatedPlatform = Instantiate(prefab, pos, Quaternion.identity, platformContainer.transform);
 
             if (isStoryMode && selectedWorld != null &&
                 selectedWorld.platformSprite != null)
@@ -352,9 +365,9 @@ public partial class GameManager : MonoBehaviour
                         renderer.sprite = selectedWorld.platformSprite;
                 }
             }
-            if (i == padIndex)
+            if (!sandbox && i == padIndex)
             {
-                generatedPlatform.AddComponent<MarbleJumpPad>().winner = winnerChunk;
+                generatedPlatform.AddComponent<MarbleJumpPad>().kind = winnerChunk ? MarbleJumpPad.Kind.Winner : MarbleJumpPad.Kind.Candy;
                 generatedPlatform.transform.Find("Square").GetComponent<SpriteRenderer>().sprite =
                     winnerChunk ? winnerPad : candyPad;
             }
@@ -365,6 +378,7 @@ public partial class GameManager : MonoBehaviour
                     height + heightChunkDifference * 0.5f, 0f), platformContainer.transform,
                     pufferFishAnimator, this, (float)marineeRandom.NextDouble() * 6.28f);
 
+            if (sandbox) continue;
             bool regularCoin = marineeEquipped ? marineeRandom.NextDouble() < 0.6 : i % 3 == 0;
             if ((startIndex + i) % 2 == 0 && (lokiEquipped || moneyBagEquipped))
             {
@@ -409,8 +423,28 @@ public partial class GameManager : MonoBehaviour
         }
     }
 
+    public void TriggerWinnerRain()
+    {
+        if (isStoryMode && !isGameOver) StartCoroutine(WinnerRain());
+    }
+
+    private IEnumerator WinnerRain()
+    {
+        var view = Camera.main;
+        if (view == null) yield break;
+        float end = Time.time + 2f;
+        while (Time.time < end && !isGameOver)
+        {
+            Vector3 entry = new Vector3(Random.Range(.18f, 1f), 1.02f, -view.transform.position.z);
+            var drop = Instantiate(coinPrefab, view.ViewportToWorldPoint(entry), Quaternion.identity, coinContainer.transform);
+            drop.AddComponent<WinnerRainCoin>().Initialize(view, entry);
+            yield return new WaitForSeconds(.12f);
+        }
+    }
+
     public void AddCoin()
     {
+        if (sandbox) return;
         coins++;
         if (++runCoins == 200 && pitRunMarble == "Goldy") MarbleRewards.Unlock("Goldy");
         TMP_Text label = GameObject.Find("Coin Text").GetComponent<TMP_Text>();
@@ -423,9 +457,19 @@ public partial class GameManager : MonoBehaviour
         if (!isGameOver)
         {
             EndSceneIntro();
-            PlayGameplaySound(deathSound);
+
             highestAltitude = Mathf.Max(highestAltitude, player.position.y);
-            bool newPitRecord = !isStoryMode && PitMeters > PlayerPrefs.GetInt(PitLeaderboardData.BestKey, 0);
+            bool newPitRecord = !sandbox && !isStoryMode && PitMeters > PlayerPrefs.GetInt(PitLeaderboardData.BestKey, 0);
+            PlayGameplaySound(newPitRecord ? pufferFishBounceSound : deathSound);
+            foreach (var label in gameOverController.gameOverPanel.GetComponentsInChildren<TMP_Text>(true))
+            {
+                if (label.name != "Game Over Subtitle") continue;
+                int best = PlayerPrefs.GetInt(PitLeaderboardData.BestKey, 0);
+                string target = newPitRecord ? "NEW PERSONAL BEST!" : $"{best - PitMeters} m TO MATCH YOUR BEST";
+                label.enableAutoSizing = true;
+                label.fontSizeMin = 10;
+                label.text = sandbox ? $"SANDBOX  /  {PitMeters} m" : $"{PitMeters} m   +{runCoins} COINS" + (isStoryMode ? "" : "\n" + target);
+            }
             if (newPitRecord && (pitRunMarble == "Breeze" || pitRunMarble == "Loki" || pitRunMarble == "Volty"))
                 MarbleRewards.Unlock(pitRunMarble);
             isGameOver = true;

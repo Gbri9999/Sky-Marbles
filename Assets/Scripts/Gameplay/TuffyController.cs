@@ -6,11 +6,18 @@ public class TuffyController : MonoBehaviour
 
     public float speed;
     public float valueToSum;
+    private float cap = float.PositiveInfinity;
     private float initialSpeed;
     private float repelRemaining;
 
     private void Awake()
     {
+        if (gameObject.scene.name == SandboxSession.Run)
+        {
+            cap = SandboxSession.Unlimited ? float.PositiveInfinity : SandboxSession.MaxSpeed;
+            speed = Mathf.Min(cap, SandboxSession.BaseSpeed);
+            if (cap == 0f) gameObject.SetActive(false);
+        }
         initialSpeed = speed;
     }
 
@@ -27,6 +34,7 @@ public class TuffyController : MonoBehaviour
 
     void Update()
     {
+        if (controller == null || !controller.ControlsReady) return;
         if (repelRemaining > 0f)
         {
             float step = Mathf.Min(repelRemaining, 25f * Time.deltaTime);
@@ -44,7 +52,7 @@ public class TuffyController : MonoBehaviour
     {
         if(other.CompareTag("Platforms") && other.GetComponent<CyclopsCompanion>() == null)
         {
-            speed = speed + valueToSum;
+            speed = Mathf.Min(speed + valueToSum, cap);
         }
     }
 }

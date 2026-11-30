@@ -58,13 +58,15 @@ public class RewardOverlay : MonoBehaviour
         label.raycastTarget = false;
         return label;
     }
+    private bool DelayNotices => loading || (PitLeaderboardUI.Current != null && PitLeaderboardUI.Current.HasOpenPanel);
+
     private IEnumerator ShowNotices()
     {
         showing = true;
         var assets = Resources.Load<PitLeaderboardAssets>("PitLeaderboardAssets");
         while (notices.Count > 0)
         {
-            while (loading) yield return null;
+            while (DelayNotices) yield return null;
             string id = notices.Dequeue();
             if (PlayerPrefs.GetInt("Settings.Achievements",1) == 0) continue;
             var border = Rect(transform,"Achievement unlocked",Vector2.zero,new Vector2(265,62));
@@ -103,7 +105,7 @@ public class RewardOverlay : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < enter + hold + exit && PlayerPrefs.GetInt("Settings.Achievements",1) == 1)
         {
-            if (loading) { group.alpha = 0f; yield return null; continue; }
+            if (DelayNotices) { group.alpha = 0f; yield return null; continue; }
             float arrival = 1f - Mathf.Pow(1f - Mathf.Clamp01(elapsed / enter), 3f);
             float departure = Mathf.SmoothStep(0f,1f,(elapsed - enter - hold) / exit);
             rect.anchoredPosition = rest + Vector2.left * (36f * (1f - arrival) + 12f * departure);
@@ -124,6 +126,7 @@ public class RewardOverlay : MonoBehaviour
         RawImage art = null;
         int count = id == "Goldy" ? 45 : id == "Candy" || id == "Galaxy" ? 40 : 44;
         if (id.Length > 0) atlas = MarbleRewards.Art(id,false);
+        TMP_Text loadingLabel = null;
         if (atlas != null)
         {
             var r = Rect(panel,id,Vector2.zero,Vector2.zero);
@@ -134,8 +137,11 @@ public class RewardOverlay : MonoBehaviour
         }
         else
         {
-            var visuals = Resources.Load<PitLeaderboardAssets>("PitLeaderboardAssets").marbles;
+            var assets = Resources.Load<PitLeaderboardAssets>("PitLeaderboardAssets");
+            var visuals = assets.marbles;
             panel.gameObject.AddComponent<FallingMarblesBackground>().Initialize(System.Array.ConvertAll(visuals,v=>v.firstFrame),199);
+            loadingLabel = Label(panel, "LOADING.", Vector2.zero, new Vector2(220, 40), 22);
+            loadingLabel.font = assets.noticeFont;
         }
         float start = Time.realtimeSinceStartup;
         yield return null;
@@ -145,6 +151,7 @@ public class RewardOverlay : MonoBehaviour
         while (!op.isDone)
         {
             float elapsed = Time.realtimeSinceStartup-start;
+            if (loadingLabel != null) loadingLabel.text = "LOADING" + new string('.', 1 + Mathf.FloorToInt(elapsed / .4f) % 3);
             if (art != null)
             {
                 int frame = Mathf.FloorToInt(elapsed/.08f)%count;

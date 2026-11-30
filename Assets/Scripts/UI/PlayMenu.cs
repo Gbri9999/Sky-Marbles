@@ -17,6 +17,8 @@ public class PlayMenu : MonoBehaviour
     private bool worldSelectionUsed;
     private Coroutine fadeRoutine;
 
+    private void Start() => RunGuide.SetupHome(playButton.GetComponentInParent<Canvas>());
+
     private void Awake()
     {
         playPanel.alpha = 0f;

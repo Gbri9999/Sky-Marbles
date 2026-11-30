@@ -18,9 +18,9 @@ public static class MarbleRewards
     }
     public static void Unlock(string marble)
     {
-        if (Has(marble)) return;
+        if (SandboxSession.Active || Has(marble)) return;
         PlayerPrefs.SetInt("Achievement." + marble, 1);
-        PlayerPrefs.Save();
+        ProgressBackup.Save();
         if (PlayerPrefs.GetInt("Settings.Achievements",1) == 1) RewardOverlay.Notify(marble);
     }
     public static void Clear()
