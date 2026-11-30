@@ -15,7 +15,8 @@ public class PitLeaderboardUI : MonoBehaviour
     private RectTransform modal;
     private GameManager manager;
     private TMP_Text meters;
-    private Button trophyButton;
+    private Button trophyButton, medalButton;
+    private readonly System.Collections.Generic.List<Texture2D> previews = new System.Collections.Generic.List<Texture2D>();
     private PlayMenu homePlayMenu;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -50,6 +51,14 @@ public class PitLeaderboardUI : MonoBehaviour
         {
             homePlayMenu = FindAnyObjectByType<PlayMenu>();
             Button trophy = Button(root, "", new Vector2(0, 0), new Vector2(52, 52), OpenBoard);
+            medalButton = Button(root, "", Vector2.zero, new Vector2(52,52), OpenAchievements);
+            var medalRect = (RectTransform)medalButton.transform;
+            medalRect.anchorMin = medalRect.anchorMax = new Vector2(0,1);
+            medalRect.anchoredPosition = new Vector2(40,-98);
+            var medal = Rect(medalRect,"Medal",Vector2.zero,new Vector2(36,36)).gameObject.AddComponent<Image>();
+            medal.sprite = assets.medal;
+            medal.preserveAspect = true;
+            medal.raycastTarget = false;
             trophyButton = trophy;
             RectTransform rect = (RectTransform)trophy.transform; rect.anchorMin = rect.anchorMax = new Vector2(0, 1); rect.anchoredPosition = new Vector2(40, -40);
             if (assets != null && assets.trophy != null)
@@ -73,10 +82,52 @@ public class PitLeaderboardUI : MonoBehaviour
         if (trophyButton != null)
         {
             bool visible = homePlayMenu == null || !homePlayMenu.IsWorldSelectionOpen;
+            medalButton.gameObject.SetActive(visible);
             if (trophyButton.gameObject.activeSelf != visible) trophyButton.gameObject.SetActive(visible);
         }
     }
-    private void OnDestroy() { if (Current == this) Current = null; }
+    private void OnDestroy() { ReleasePreviews(); if (Current == this) Current = null; }
+
+    private void OpenAchievements()
+    {
+        if (modal != null) return;
+        modal = Panel("ACHIEVEMENTS");
+        Button(modal,"< BACK",new Vector2(-280,-178),new Vector2(150,44),Close);
+        var viewport = Rect(modal,"Achievement list",new Vector2(0,-13),new Vector2(690,262));
+        viewport.gameObject.AddComponent<RectMask2D>();
+        viewport.gameObject.AddComponent<Image>().color = Color.clear;
+        var scroll = viewport.gameObject.AddComponent<ScrollRect>();
+        scroll.horizontal = false;
+        scroll.viewport = viewport;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+        var content = Rect(viewport,"Rewards",Vector2.zero,new Vector2(690,MarbleRewards.Marbles.Length*68));
+        content.anchorMin = content.anchorMax = content.pivot = new Vector2(.5f,1);
+        scroll.content = content;
+        for (int i=0;i<MarbleRewards.Marbles.Length;i++)
+        {
+            string id = MarbleRewards.Marbles[i];
+            var row = Rect(content,id,new Vector2(0,-34-i*68),new Vector2(680,62));
+            row.anchorMin = row.anchorMax = new Vector2(.5f,1);
+            row.gameObject.AddComponent<Image>().color = new Color(.075f,.13f,.21f);
+            var title = Text(row,MarbleRewards.Titles[i],new Vector2(-26,13),new Vector2(585,25),20);
+            title.alignment = TextAlignmentOptions.Left;
+            title.color = MarbleRewards.Has(id) ? Color.yellow : Color.gray;
+            var sub = Text(row,MarbleRewards.Descriptions[i],new Vector2(-26,-13),new Vector2(585,22),15);
+            sub.alignment = TextAlignmentOptions.Left;
+            sub.color = new Color(1,1,1,.72f);
+            var preview = Rect(row,"Loading preview",new Vector2(295,0),new Vector2(64,36)).gameObject.AddComponent<RawImage>();
+            var tex = MarbleRewards.Art(id,true);
+            previews.Add(tex);
+            preview.texture = tex;
+            preview.raycastTarget = false;
+        }
+    }
+
+    private void ReleasePreviews()
+    {
+        foreach (var tex in previews) if (tex != null) Destroy(tex);
+        previews.Clear();
+    }
 
     private void OpenBoard()
     {
@@ -196,6 +247,8 @@ public class PitLeaderboardUI : MonoBehaviour
         overlay.anchorMin = Vector2.zero; overlay.anchorMax = Vector2.one; overlay.offsetMin = overlay.offsetMax = Vector2.zero;
         Image shade = overlay.gameObject.AddComponent<Image>(); shade.color = new Color(0.008f, 0.014f, 0.035f, 0.97f);
         RectTransform card = Rect(overlay, "Leaderboard card", Vector2.zero, new Vector2(750, 420));
+        Canvas.ForceUpdateCanvases();
+        card.localScale = Vector3.one * Mathf.Min(1f,(root.rect.width-12f)/750f,(root.rect.height-12f)/420f);
         Image bg = card.gameObject.AddComponent<Image>(); bg.color = new Color(0.035f, 0.07f, 0.13f, 1);
         Decor(card, "Top border", new Vector2(0, 204), new Vector2(730, 4), new Color(0.38f, 0.85f, 0.94f));
         Decor(card, "Bottom border", new Vector2(0, -204), new Vector2(730, 4), new Color(0.9f, 0.53f, 0.7f));
@@ -215,7 +268,7 @@ public class PitLeaderboardUI : MonoBehaviour
         image.color = color;
         image.raycastTarget = false;
     }
-    private void Close() { if (modal != null) Destroy(modal.parent.gameObject); modal = null; }
+    private void Close() { ReleasePreviews(); if (modal != null) Destroy(modal.parent.gameObject); modal = null; }
     private RectTransform Rect(Transform parent, string name, Vector2 position, Vector2 size)
     {
         var go = new GameObject(name, typeof(RectTransform)); RectTransform rect = go.GetComponent<RectTransform>(); rect.SetParent(parent, false);

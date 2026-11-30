@@ -80,6 +80,7 @@ public class LockerController : MonoBehaviour
         views.Sort((a, b) => StoreProgress.Price(a.id).CompareTo(StoreProgress.Price(b.id)));
         marbles = views.ToArray();
         CreateMarbleCarousel();
+        CreateLoadingCarousel();
         amuletCheeseShadows = new Image[amuletSlots.Length];
         for (int i = 0; i < amuletSlots.Length; i++)
             amuletCheeseShadows[i] = CreateCheeseShadow(amuletSlots[i].magnetIcon);
@@ -132,6 +133,56 @@ public class LockerController : MonoBehaviour
             carouselPosition = Mathf.SmoothDamp(carouselPosition, carouselTarget,
                 ref carouselVelocity, 0.14f, Mathf.Infinity, Time.unscaledDeltaTime);
         LayoutMarbleCarousel();
+    }
+
+    private Texture2D loadingPreview;
+    private void CreateLoadingCarousel()
+    {
+        var canvas = (RectTransform)carouselViewport.parent;
+        var marbleSlot = (RectTransform)selectedMarbleLabel.transform.parent;
+        marbleSlot.localScale = Vector3.one * .72f;
+        marbleSlot.anchoredPosition = new Vector2(-181f,-27f);
+        var panel = RewardOverlay.Rect(canvas,"Loading Screen Selector",new Vector2(-181,-162),new Vector2(310,68));
+        panel.gameObject.AddComponent<Image>().color = new Color(.06f,.12f,.19f);
+        var title = RewardOverlay.Label(panel,"LOADING SCREEN",new Vector2(0,20),new Vector2(210,20),14);
+        title.font = selectedMarbleLabel.font;
+        var label = RewardOverlay.Label(panel,"",new Vector2(24,-9),new Vector2(130,29),16);
+        label.font = selectedMarbleLabel.font;
+        var image = RewardOverlay.Rect(panel,"Preview",new Vector2(-65,-9),new Vector2(48,27)).gameObject.AddComponent<RawImage>();
+        var options = new List<string> { "" };
+        foreach (string id in MarbleRewards.Marbles) if (MarbleRewards.Has(id)) options.Add(id);
+        int selected = Mathf.Max(0, options.IndexOf(MarbleRewards.Selected));
+        void RefreshScreen()
+        {
+            string id = options[selected];
+            label.text = id.Length == 0 ? "NONE" : id.ToUpperInvariant();
+            image.enabled = id.Length > 0;
+            if (loadingPreview != null) Destroy(loadingPreview);
+            loadingPreview = image.enabled ? MarbleRewards.Art(id,true) : null;
+            image.texture = loadingPreview;
+        }
+        foreach (int direction in new[] {-1,1})
+        {
+            var arrow = RewardOverlay.Rect(panel,"Cycle",new Vector2(direction*130,0),new Vector2(46,54));
+            var background = arrow.gameObject.AddComponent<Image>();
+            background.color = new Color(.12f,.24f,.35f);
+            var button = arrow.gameObject.AddComponent<Button>();
+            button.targetGraphic = background;
+            button.interactable = options.Count > 1;
+            RewardOverlay.Label(arrow,direction < 0 ? "<" : ">",Vector2.zero,arrow.sizeDelta,24).font = selectedMarbleLabel.font;
+            button.onClick.AddListener(() => {
+                selected = (selected + direction + options.Count) % options.Count;
+                PlayerPrefs.SetString(MarbleRewards.Selection,options[selected]);
+                PlayerPrefs.Save();
+                RefreshScreen();
+            });
+        }
+        RefreshScreen();
+    }
+
+    private void OnDestroy()
+    {
+        if (loadingPreview != null) Destroy(loadingPreview);
     }
 
     private void CreateMarbleCarousel()

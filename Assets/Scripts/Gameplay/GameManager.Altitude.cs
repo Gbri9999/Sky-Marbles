@@ -12,6 +12,7 @@ public partial class GameManager
     private readonly Queue<int> pendingAltitudeMilestones = new Queue<int>();
     private readonly Queue<AltitudeMarker> altitudeMarkers = new Queue<AltitudeMarker>();
     private float startingAltitude;
+    private bool heightRewardChecked;
     private float highestAltitude;
     private int nextAltitudeMarker = 1;
     private int nextAltitudeMilestone = 1;
@@ -81,6 +82,19 @@ public partial class GameManager
     {
         highestAltitude = Mathf.Max(highestAltitude, player.position.y);
         float climbed = highestAltitude - startingAltitude;
+        bool earned = pitRunMarble switch
+        {
+            "Bluey" => climbed > 200f,
+            "Bouncy" => climbed >= 1500f,
+            "Bravy" => climbed >= 2000f,
+            "Galaxy" => climbed >= 5000f,
+            _ => false
+        };
+        if (earned && !heightRewardChecked)
+        {
+            MarbleRewards.Unlock(pitRunMarble);
+            heightRewardChecked = true;
+        }
         if (isStoryMode && selectedLevel != null && climbed >= selectedLevel.targetHeight)
         {
             storyTargetReached = true;
@@ -97,9 +111,16 @@ public partial class GameManager
         while (altitudeMarkers.Count > 0 && altitudeMarkers.Peek().height < highestAltitude - 20f)
             Destroy(altitudeMarkers.Dequeue().gameObject);
 
+        bool milestonesEnabled = PlayerPrefs.GetInt("Settings.Milestones",1) == 1;
+        if (!milestonesEnabled && altitudeNoticeAnimation != null)
+        {
+            StopCoroutine(altitudeNoticeAnimation);
+            HideAltitudeMilestone();
+        }
         while (nextAltitudeMilestone * AltitudeMilestoneStep <= climbed)
         {
-            pendingAltitudeMilestones.Enqueue(nextAltitudeMilestone * AltitudeMilestoneStep);
+            if (milestonesEnabled)
+                pendingAltitudeMilestones.Enqueue(nextAltitudeMilestone * AltitudeMilestoneStep);
             nextAltitudeMilestone++;
         }
 
@@ -226,7 +247,7 @@ public partial class GameManager
 
     private IEnumerator PlayAltitudeNotices()
     {
-        while (pendingAltitudeMilestones.Count > 0 && !isGameOver)
+        while (pendingAltitudeMilestones.Count > 0 && !isGameOver && PlayerPrefs.GetInt("Settings.Milestones", 1) == 1)
         {
             int meters = pendingAltitudeMilestones.Dequeue();
             altitudeNoticeNumber.text = $"{meters} METERS";

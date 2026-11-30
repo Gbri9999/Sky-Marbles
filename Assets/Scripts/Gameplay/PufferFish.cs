@@ -53,7 +53,7 @@ public class PufferFish : MonoBehaviour
         if (other.bounds.center.y <= hitbox.bounds.center.y) return;
         nextBounce = Time.time + 0.5f;
         dip = 0.3f;
-        player.BounceFromPufferFish();
+        player.BounceFromPufferFish(this);
         manager.AddCoin();
     }
 }

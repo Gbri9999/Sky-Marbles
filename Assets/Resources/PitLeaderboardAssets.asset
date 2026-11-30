@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PitLeaderboardAssets
   serverUrl: https://sky-marbles-pit.skymarbles.workers.dev
   trophy: {fileID: 21300000, guid: 215bd19525bb4a839c8c0ca599704224, type: 3}
+  medal: {fileID: 8008538507173297362, guid: 8d9d80f93bd8949bcad9f9f3267a550b, type: 3}
+  noticeFont: {fileID: 11400000, guid: 2ff4eaf6508594829a61c33c5892658d, type: 2}
   marbles:
   - id: Bluey
     firstFrame: {fileID: -458396491, guid: c30129286ce7243bbbdad4bde3e52130, type: 3}

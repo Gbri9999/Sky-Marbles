@@ -23,6 +23,7 @@ public partial class GameManager : MonoBehaviour
 
     public bool isGameOver;
     public int coins;
+    private int runCoins;
 
     public float timeBetweenEvents = 10f;
 
@@ -411,6 +412,7 @@ public partial class GameManager : MonoBehaviour
     public void AddCoin()
     {
         coins++;
+        if (++runCoins == 200 && pitRunMarble == "Goldy") MarbleRewards.Unlock("Goldy");
         TMP_Text label = GameObject.Find("Coin Text").GetComponent<TMP_Text>();
         label.text = "COINS  " + coins;
         GetComponent<SaveSystem>().SaveData();
@@ -424,6 +426,8 @@ public partial class GameManager : MonoBehaviour
             PlayGameplaySound(deathSound);
             highestAltitude = Mathf.Max(highestAltitude, player.position.y);
             bool newPitRecord = !isStoryMode && PitMeters > PlayerPrefs.GetInt(PitLeaderboardData.BestKey, 0);
+            if (newPitRecord && (pitRunMarble == "Breeze" || pitRunMarble == "Loki" || pitRunMarble == "Volty"))
+                MarbleRewards.Unlock(pitRunMarble);
             isGameOver = true;
             StopAllCoroutines();
             ClearFrost();

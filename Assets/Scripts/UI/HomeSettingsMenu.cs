@@ -103,7 +103,7 @@ public class HomeSettingsMenu : MonoBehaviour
         settingsOverlay = overlay.gameObject;
         AddImage(overlay, new Color(0.015f, 0.03f, 0.08f, 0.84f));
 
-        RectTransform border = CreatePanel(overlay, "Settings Panel", new Vector2(530f, 430f), Cyan);
+        RectTransform border = CreatePanel(overlay, "Settings Panel", new Vector2(530f, 510f), Cyan);
         RectTransform card = CreateRect("Card", border, Vector2.zero, Vector2.one,
             new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-6f, -6f));
         AddImage(card, Ink);
@@ -111,24 +111,42 @@ public class HomeSettingsMenu : MonoBehaviour
             new Vector2(0.5f, 1f), new Vector2(0f, -3f), new Vector2(0f, 5f));
 
         CreateText("Heading", card, "SETTINGS", 34f, Cream, TextAlignmentOptions.Center,
-            Center, Center, Center, new Vector2(0f, 161f), new Vector2(420f, 50f));
+            Center, Center, Center, new Vector2(0f, 201f), new Vector2(420f, 50f));
         CreateImage("Title Accent", card, Pink, Center, Center, Center,
-            new Vector2(0f, 128f), new Vector2(240f, 3f));
+            new Vector2(0f, 168f), new Vector2(240f, 3f));
 
         closeButton = CreateTextButton(card, "Close", "X", new Vector2(1f, 1f),
             new Vector2(-29f, -27f), new Vector2(40f, 40f), DeepInk, Cyan, CloseSettings);
 
-        CreateSliderRow(card, "MASTER VOLUME", 72f, GameAudioSettings.MasterVolume,
+        CreateSliderRow(card, "MASTER VOLUME", 112f, GameAudioSettings.MasterVolume,
             GameAudioSettings.SetMasterVolume);
-        CreateSliderRow(card, "SOUND EFFECTS", -21f, GameAudioSettings.SoundEffectsVolume,
+        CreateSliderRow(card, "SOUND EFFECTS", 32f, GameAudioSettings.SoundEffectsVolume,
             GameAudioSettings.SetSoundEffectsVolume);
 
+        CreatePreferenceButton(card, "MILESTONES", "Settings.Milestones", -42f);
+        CreatePreferenceButton(card, "ACHIEVEMENTS", "Settings.Achievements", -86f);
+
         CreateTextButton(card, "Delete Save Data", "DELETE SAVE DATA", Center,
-            new Vector2(0f, -128f), new Vector2(276f, 45f), DeepInk, Pink, ShowDeleteConfirmation);
+            new Vector2(0f, -157f), new Vector2(276f, 45f), DeepInk, Pink, ShowDeleteConfirmation);
         statusText = CreateText("Status", card, "COINS, ITEMS AND PROGRESS", 11f, Cyan,
             TextAlignmentOptions.Center, Center, Center, Center,
-            new Vector2(0f, -176f), new Vector2(440f, 24f));
+            new Vector2(0f, -204f), new Vector2(440f, 24f));
 
+    }
+
+    private void CreatePreferenceButton(Transform parent, string title, string key, float y)
+    {
+        Button button = CreateTextButton(parent, title, title, Center,
+            new Vector2(0f, y), new Vector2(320f, 38f), DeepInk, Cyan, () => { });
+        TMP_Text label = button.transform.Find("Label").GetComponent<TMP_Text>();
+        void RefreshLabel() => label.text = title + ": " + (PlayerPrefs.GetInt(key, 1) == 1 ? "ON" : "OFF");
+        button.onClick.AddListener(() =>
+        {
+            PlayerPrefs.SetInt(key, PlayerPrefs.GetInt(key, 1) == 1 ? 0 : 1);
+            PlayerPrefs.Save();
+            RefreshLabel();
+        });
+        RefreshLabel();
     }
 
     private void BuildConfirmationOverlay()
@@ -208,6 +226,10 @@ public class HomeSettingsMenu : MonoBehaviour
         menuButton.gameObject.SetActive(false);
         settingsOverlay.transform.SetAsLastSibling();
         settingsOverlay.SetActive(true);
+        Canvas.ForceUpdateCanvases();
+        var panel = (RectTransform)settingsOverlay.transform.Find("Settings Panel");
+        var area = ((RectTransform)settingsOverlay.transform).rect;
+        panel.localScale = Vector3.one * Mathf.Min(1f,(area.width-12f)/530f,(area.height-12f)/510f);
         Select(closeButton);
     }
 
@@ -242,7 +264,7 @@ public class HomeSettingsMenu : MonoBehaviour
         if (pauseMode)
         {
             Time.timeScale = 1f;
-            UnityEngine.SceneManagement.SceneManager.LoadScene("Home");
+            RewardOverlay.Load("Home");
             return;
         }
         confirmationOverlay.SetActive(false);

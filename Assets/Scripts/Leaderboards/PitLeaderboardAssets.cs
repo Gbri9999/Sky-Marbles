@@ -7,6 +7,8 @@ public class PitLeaderboardAssets : ScriptableObject
     [Tooltip("Public HTTPS address of the leaderboard server. Never place email secrets here.")]
     public string serverUrl;
     public Sprite trophy;
+    public Sprite medal;
+    public TMPro.TMP_FontAsset noticeFont;
     public MarbleVisual[] marbles;
     [Serializable] public class MarbleVisual { public string id; public Sprite firstFrame; }
     public Sprite Marble(string id)

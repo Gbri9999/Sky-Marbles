@@ -52,7 +52,7 @@ public class SceneController : MonoBehaviour
         }
 
         Time.timeScale = 1f;
-        SceneManager.LoadScene(sceneName);
+        RewardOverlay.Load(sceneName);
     }
 
     private IEnumerator Fade(float from, float to)

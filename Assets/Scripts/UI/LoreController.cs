@@ -479,6 +479,6 @@ public class LoreController : MonoBehaviour
     private void LoadNextSceneDirect(int targetSceneIndex)
     {
         GameSaveSystem.MarkLoreCompleted(targetSceneIndex);
-        SceneManager.LoadScene(targetSceneIndex);
+        RewardOverlay.Load(System.IO.Path.GetFileNameWithoutExtension(SceneUtility.GetScenePathByBuildIndex(targetSceneIndex)));
     }
 }

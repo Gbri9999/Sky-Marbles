@@ -46,7 +46,11 @@ public class PitLeaderboardClient : MonoBehaviour
             request.SetRequestHeader("Authorization", "Bearer " + profile.token);
             yield return request.SendWebRequest();
             bool success = request.result == UnityWebRequest.Result.Success;
-            if (success) PitLeaderboardData.ClearPending(pending.runId);
+            if (success)
+            {
+                PitLeaderboardData.ClearPending(pending.runId);
+                if (pending.marble == "Candy" && !MarbleRewards.Has("Candy")) yield return Load(_ => {});
+            }
             else
             {
                 Error = "Record saved on this device. Online sync will retry later.";
@@ -64,7 +68,12 @@ public class PitLeaderboardClient : MonoBehaviour
             request.timeout = 12;
             yield return request.SendWebRequest();
             if (request.result != UnityWebRequest.Result.Success) { Error = "Could not load scores. Please try again."; done(null); yield break; }
-            done(JsonUtility.FromJson<PitScoreList>(request.downloadHandler.text)?.scores);
+            var scores = JsonUtility.FromJson<PitScoreList>(request.downloadHandler.text)?.scores;
+            var profile = PitLeaderboardData.Profile;
+            if (scores != null && !string.IsNullOrEmpty(profile.token))
+                for (int i = 0; i < Mathf.Min(3,scores.Length); i++)
+                    if (scores[i].username == profile.username && scores[i].marble == "Candy") MarbleRewards.Unlock("Candy");
+            done(scores);
         }
     }
     private UnityWebRequest Request(string path, string json)

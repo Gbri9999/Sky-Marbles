@@ -24,7 +24,7 @@ public class StoryModeController : MonoBehaviour
 
         if (!LevelProgressSystem.CanEnter(selectedWorld, selectedLevel))
         {
-            UnityEngine.SceneManagement.SceneManager.LoadScene("Home");
+            RewardOverlay.Load("Home");
             return;
         }
 

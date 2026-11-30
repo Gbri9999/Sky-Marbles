@@ -15,6 +15,7 @@ public static class GameSaveSystem
         PlayerPrefs.DeleteKey(StoreProgress.Pixie);
         PlayerPrefs.DeleteKey(StoreProgress.Backpack);
         PlayerPrefs.DeleteKey(StoreProgress.AmuletSlot3);
+        MarbleRewards.Clear();
         PlayerPrefs.DeleteKey(StoreProgress.Coins);
         PlayerPrefs.DeleteKey(StoreProgress.Breeze);
         PlayerPrefs.DeleteKey(StoreProgress.Bouncy);

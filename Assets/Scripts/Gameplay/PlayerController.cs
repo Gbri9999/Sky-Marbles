@@ -296,6 +296,7 @@ public class PlayerController : MonoBehaviour
                                     Time.fixedTime - lastLandingBounceTime >= 0.08f;
             if(!wasGrounded || stalledOnSurface)
             {
+                fishStreak.Clear();
                 lastLandingBounceTime = Time.fixedTime;
                 jumpUsedSinceLanding = false;
                 extraJumpsRemaining = extraJumpsPerLanding;
@@ -372,8 +373,10 @@ public class PlayerController : MonoBehaviour
                 ? normalGravityScale * 0.5f : normalGravityScale;
     }
 
-    public void BounceFromPufferFish()
+    private readonly System.Collections.Generic.HashSet<PufferFish> fishStreak = new System.Collections.Generic.HashSet<PufferFish>();
+    public void BounceFromPufferFish(PufferFish fish)
     {
+        if (fishStreak.Add(fish) && fishStreak.Count == 5) MarbleRewards.Unlock("Marinee");
         if (isDead) return;
         DashPower dash = GetComponent<DashPower>();
         if (dash != null) dash.CancelForBounce();
@@ -502,7 +505,11 @@ public class PlayerController : MonoBehaviour
 
             if(manager != null)
             {
-                if (manager.IsLaser(other)) manager.PlayLaserImpactSound();
+                if (manager.IsLaser(other))
+                {
+                    if (PitLeaderboardData.SelectedMarble() == "Sky") MarbleRewards.Unlock("Sky");
+                    manager.PlayLaserImpactSound();
+                }
                 manager.GameOver();
             }
             else
