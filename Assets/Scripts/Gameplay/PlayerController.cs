@@ -92,6 +92,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private Sprite[] candySprites;
     [SerializeField] private Sprite pixieIcon;
     private bool candyEquipped;
+    private bool creatorEquipped;
     private float lokiParryReady;
     private bool marineeEquipped;
     private int marineeAirJumpsUsed;
@@ -121,7 +122,7 @@ public class PlayerController : MonoBehaviour
 
     private float originalVelocity;
     private float frostJumpMultiplier = 1f;
-    private float originalGravityScale;
+    private float marbleGravityScale;
     private bool frostSlowdownActive;
 
     void Awake()
@@ -155,6 +156,13 @@ public class PlayerController : MonoBehaviour
             velocity *= 1.2f;
             jumpForceMultiplier = 1.18f;
             extraJumpsPerLanding = 2;
+        }
+        else if (marble == StoreProgress.Creator)
+        {
+            creatorEquipped = true;
+            rb.gravityScale *= Mathf.Clamp(breezeGravityMultiplier, 0.2f, 0.9f);
+            jumpForceMultiplier = 1.12f * 1.4f;
+            extraJumpsPerLanding = 4;
         }
         else if (marble == StoreProgress.Candy)
         {
@@ -194,6 +202,7 @@ public class PlayerController : MonoBehaviour
             jumpForceMultiplier = Mathf.Sqrt(gravityMultiplier);
         }
         
+        marbleGravityScale = rb.gravityScale;
         if (StoreProgress.IsEquipped(StoreProgress.Pixie)) gameObject.AddComponent<PixiePower>().icon = pixieIcon;
         groundFilter = new ContactFilter2D();
         groundFilter.useTriggers = false;
@@ -448,15 +457,13 @@ public class PlayerController : MonoBehaviour
             alreadyJumped = true;
             if (candyEquipped)
                 CandyDrop.Scatter(transform.position, candySprites);
+            if (creatorEquipped) CreatorLava.Drops(transform.position);
             extraJumpsRemaining--;
             jumpBufferCounter = 0f;
         }
 
         jumpBufferCounter = Mathf.Max(0f, jumpBufferCounter - Time.fixedDeltaTime);
-        HamburgerPower hamburger = GetComponent<HamburgerPower>();
-        if (voltyEquipped && (hamburger == null || !hamburger.IsFlying))
-            rb.gravityScale = !isGrounded && rb.linearVelocity.y < -0.01f
-                ? normalGravityScale * 0.5f : normalGravityScale;
+        if (voltyEquipped) RefreshGravity();
     }
 
     private readonly System.Collections.Generic.HashSet<PufferFish> fishStreak = new System.Collections.Generic.HashSet<PufferFish>();
@@ -544,6 +551,8 @@ public class PlayerController : MonoBehaviour
     private void OnCollisionEnter2D(Collision2D other)
     {
         if(isDead || isWallBouncing) return;
+        if (creatorEquipped && other.gameObject.CompareTag("Platforms") && other.gameObject.GetComponent<CyclopsCompanion>() == null)
+            CreatorLava.Burn(other.gameObject);
 
         if(other.gameObject.CompareTag("Wall1"))
         {
@@ -573,10 +582,11 @@ public class PlayerController : MonoBehaviour
         {
             TuffyController tuffy = other.GetComponentInParent<TuffyController>();
             if (tuffy != null && !ControlsReady) return;
-            if (tuffy != null && (lokiEquipped || goldyEquipped || candyEquipped) && Time.time >= lokiParryReady)
+            if (tuffy != null && (lokiEquipped || goldyEquipped || candyEquipped || creatorEquipped) && Time.time >= lokiParryReady)
             {
-                lokiParryReady = Time.time + (candyEquipped ? 4f : goldyEquipped ? 2f : 3f);
-                tuffy.Slow(0.9f);
+                lokiParryReady = Time.time + (creatorEquipped ? 1.5f : candyEquipped ? 4f : goldyEquipped ? 2f : 3f);
+                if (!creatorEquipped || diving) tuffy.Slow(creatorEquipped ? 0.8f : 0.9f);
+                if (creatorEquipped) diving = false;
                 tuffy.Repel(15f, false);
                 rb.linearVelocity = new Vector2(rb.linearVelocity.x, 0f);
                 rb.AddForce(Vector2.up * (naturalBounceForce + bounceforce) * jumpForceMultiplier, ForceMode2D.Impulse);
@@ -641,26 +651,37 @@ public class PlayerController : MonoBehaviour
                     ForceMode2D.Impulse);
     }
 
+    // Gravity is derived from current effects, never from a temporary saved value.
+    public void RefreshGravity()
+    {
+        if (rb == null) return;
+        var hamburger = GetComponent<HamburgerPower>();
+        var dash = GetComponent<DashPower>();
+        if ((hamburger != null && hamburger.IsFlying) || (dash != null && dash.IsDashing))
+        {
+            rb.gravityScale = 0f;
+            return;
+        }
+        float gravity = voltyEquipped && !isGrounded && rb.linearVelocity.y < -0.01f
+            ? normalGravityScale * 0.5f : marbleGravityScale;
+        rb.gravityScale = gravity * frostJumpMultiplier;
+    }
     public void ApplyFrostSlowdown(float multiplier)
     {
         if (frostSlowdownActive) return;
-
         originalVelocity = velocity;
-        originalGravityScale = rb.gravityScale;
         velocity *= multiplier;
         frostJumpMultiplier = multiplier;
-        rb.gravityScale *= multiplier;
         frostSlowdownActive = true;
+        RefreshGravity();
     }
-
     public void ClearFrostSlowdown()
     {
         if (!frostSlowdownActive) return;
-
         velocity = originalVelocity;
         frostJumpMultiplier = 1f;
-        rb.gravityScale = originalGravityScale;
         frostSlowdownActive = false;
+        RefreshGravity();
     }
 
     private void OnTriggerExit2D(Collider2D other)
@@ -711,7 +732,6 @@ public class HamburgerPower : MonoBehaviour
     private Sprite icon;
     private float flightUntil;
     private float readyAt;
-    private float previousGravity;
     private bool flying;
     private RectTransform hud;
     private UnityEngine.UI.Image ring;
@@ -763,8 +783,8 @@ public class HamburgerPower : MonoBehaviour
         bool pressed = MobileControls.ActivePressed(StoreProgress.Hamburger, player);
         if (pressed && player.alreadyJumped && !flying && remaining <= 0f)
         {
-            previousGravity = body.gravityScale;
             flying = true;
+            player.RefreshGravity();
             flightUntil = Time.time + 4f;
             if (flightSprite != null)
             {
@@ -870,7 +890,7 @@ public class HamburgerPower : MonoBehaviour
         }
         if (flightGlow != null) flightGlow.enabled = false;
         if (flightTrail != null) flightTrail.Stop(true, ParticleSystemStopBehavior.StopEmitting);
-        body.gravityScale = previousGravity;
+        player.RefreshGravity();
         readyAt = Time.time + 16f;
     }
     private void OnDisable() { EndFlight(); }

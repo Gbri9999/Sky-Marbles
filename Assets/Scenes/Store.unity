@@ -616,6 +616,7 @@ MonoBehaviour:
   galaxyPortrait: {fileID: 3616938639334898282, guid: d306f0294bda9493fa1a4663623fbe06, type: 3}
   skyPortrait: {fileID: -6003121971053714522, guid: 6d92f5ed479bd4ab2a1465479c2c88fb, type: 3}
   candyPortrait: {fileID: -321728399860189432, guid: b9f77c98cf5704fba8ceb2b7b2fe707c, type: 3}
+  creatorPortrait: {fileID: -9216888601627578424, guid: 434defb3a77ac4c3aa52a046a157fb62, type: 3}
   hamburgerIcon: {fileID: -1595998989223354662, guid: 2cb156efb04e246e6b53a4931b8835dd, type: 3}
   moneyBagIcon: {fileID: -4523217728425661029, guid: 7e609dc9dcb3544b29ef4456b2100a81, type: 3}
 --- !u!114 &121833960

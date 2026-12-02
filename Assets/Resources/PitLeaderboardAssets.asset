@@ -39,3 +39,26 @@ MonoBehaviour:
     firstFrame: {fileID: -6003121971053714522, guid: 6d92f5ed479bd4ab2a1465479c2c88fb, type: 3}
   - id: Galaxy
     firstFrame: {fileID: 3616938639334898282, guid: d306f0294bda9493fa1a4663623fbe06, type: 3}
+  - id: Creator
+    firstFrame: {fileID: -9216888601627578424, guid: 434defb3a77ac4c3aa52a046a157fb62, type: 3}
+  charms:
+  - id: Store.Magnet
+    firstFrame: {fileID: 21300000, guid: c4d8bac60a3ca48d7b9d8ce3235cdefa, type: 3}
+  - id: Store.PatrickTotem
+    firstFrame: {fileID: 21300000, guid: 4ca8b0f77889b44dd93b672d12eb405c, type: 3}
+  - id: Store.Cheese
+    firstFrame: {fileID: 21300000, guid: ee26110cc38d2465cac8146fdfcf9b27, type: 3}
+  - id: Store.Cyclops
+    firstFrame: {fileID: -3397209764660123113, guid: 4ff90531ea4c64c249c70792739495d6, type: 3}
+  - id: Store.Dash
+    firstFrame: {fileID: 2186602288099788976, guid: b71846466e7f84ea884f58815a78a882, type: 3}
+  - id: Store.Shadow
+    firstFrame: {fileID: 4093480436322176185, guid: 7f6ecd77c03fd42338b6e8745d317940, type: 3}
+  - id: Store.Aspirator
+    firstFrame: {fileID: 5533207599503002932, guid: af68ccc24b5de499099df9f252370276, type: 3}
+  - id: Store.Pixie
+    firstFrame: {fileID: 1792538982691073040, guid: 560a39f65069c40d9bd14e1f6213aa4f, type: 3}
+  - id: Store.Hamburger
+    firstFrame: {fileID: -1595998989223354662, guid: 2cb156efb04e246e6b53a4931b8835dd, type: 3}
+  - id: Store.MoneyBag
+    firstFrame: {fileID: -4523217728425661029, guid: 7e609dc9dcb3544b29ef4456b2100a81, type: 3}

@@ -13,6 +13,7 @@ public static class StoreProgress
     public const string Bravy = "Store.Bravy";
     public const string Marinee = "Store.Marinee";
     public const string Candy = "Store.Candy";
+    public const string Creator = "Store.Creator";
     public const string Sky = "Store.Sky";
     public const string Galaxy = "Store.Galaxy";
     public const string Goldy = "Store.Goldy";
@@ -57,16 +58,17 @@ public static class StoreProgress
         Goldy => 400,
         Galaxy => 450,
         Candy => 590,
+        Creator => 2500,
         _ => throw new System.ArgumentException("Unknown store item: " + id)
     };
 
-    private static readonly string[] Purchasable = { DoubleJump, Magnet, Breeze, PatrickTotem, Bouncy, Bravy, Cheese, Volty, Dash, Hamburger, Cyclops, Shadow, MoneyBag, Aspirator, Marinee, Pixie, Backpack, Loki, Sky, Goldy, Galaxy, Candy };
+    private static readonly string[] Purchasable = { DoubleJump, Magnet, Breeze, PatrickTotem, Bouncy, Bravy, Cheese, Volty, Dash, Hamburger, Cyclops, Shadow, MoneyBag, Aspirator, Marinee, Pixie, Backpack, Loki, Sky, Goldy, Galaxy, Candy, Creator };
 
     public static bool CanBuySomething()
     {
         int coins = PlayerPrefs.GetInt(Coins);
         foreach (string item in Purchasable)
-            if (!IsOwned(item) && coins >= Price(item)) return true;
+            if ((item != Creator || CreatorDiscovery.Complete) && !IsOwned(item) && coins >= Price(item)) return true;
         return false;
     }
 
@@ -97,7 +99,7 @@ public static class StoreProgress
 
     public static bool IsMarble(string id)
     {
-        return id == Bluey || id == Breeze || id == Bouncy || id == Bravy || id == Volty || id == Marinee || id == Loki || id == Goldy || id == Candy || id == Sky || id == Galaxy;
+        return id == Bluey || id == Breeze || id == Bouncy || id == Bravy || id == Volty || id == Marinee || id == Loki || id == Goldy || id == Candy || id == Sky || id == Galaxy || id == Creator;
     }
 
     public static void ConfigureShadowPlatform(Collider2D platform)

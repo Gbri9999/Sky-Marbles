@@ -41,6 +41,7 @@ public class LockerController : MonoBehaviour
 
     [SerializeField] private Sprite lokiPortrait;
     [SerializeField] private Sprite candyPortrait;
+    [SerializeField] private Sprite creatorPortrait;
     [SerializeField] private Sprite skyPortrait;
     [SerializeField] private Sprite galaxyPortrait;
     [SerializeField] private Sprite pixieIcon;
@@ -75,6 +76,8 @@ public class LockerController : MonoBehaviour
         views.Add(CreateMarbleView(template, StoreProgress.Loki, lokiPortrait));
         views.Add(CreateMarbleView(template, StoreProgress.Goldy, goldyPortrait));
         views.Add(CreateMarbleView(template, StoreProgress.Candy, candyPortrait));
+        if (CreatorDiscovery.Complete || StoreProgress.IsOwned(StoreProgress.Creator))
+            views.Add(CreateMarbleView(template, StoreProgress.Creator, creatorPortrait));
         views.Add(CreateMarbleView(template, StoreProgress.Sky, skyPortrait));
         views.Add(CreateMarbleView(template, StoreProgress.Galaxy, galaxyPortrait));
         views.Sort((a, b) => StoreProgress.Price(a.id).CompareTo(StoreProgress.Price(b.id)));

@@ -50,6 +50,7 @@ public class HomeSettingsMenu : MonoBehaviour
         BuildMenuButton();
         BuildSettingsOverlay();
         BuildConfirmationOverlay();
+        if (!pauseMode && gameObject.scene.name == "Home") gameObject.AddComponent<HomeAccountProfile>();
         Transform blackFade = transform.Find("Black Fade");
         if (blackFade != null) blackFade.SetAsLastSibling();
         settingsOverlay.SetActive(false);
@@ -103,7 +104,7 @@ public class HomeSettingsMenu : MonoBehaviour
         settingsOverlay = overlay.gameObject;
         AddImage(overlay, new Color(0.015f, 0.03f, 0.08f, 0.84f));
 
-        RectTransform border = CreatePanel(overlay, "Settings Panel", new Vector2(530f, 510f), Cyan);
+        RectTransform border = CreatePanel(overlay, "Settings Panel", new Vector2(530f, 600f), Cyan);
         RectTransform card = CreateRect("Card", border, Vector2.zero, Vector2.one,
             new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-6f, -6f));
         AddImage(card, Ink);
@@ -126,12 +127,20 @@ public class HomeSettingsMenu : MonoBehaviour
         CreatePreferenceButton(card, "MILESTONES", "Settings.Milestones", -42f);
         CreatePreferenceButton(card, "ACHIEVEMENTS", "Settings.Achievements", -86f);
 
-        if (!SandboxSession.Active) CreateTextButton(card, "Delete Save Data", "DELETE SAVE DATA", Center,
-            new Vector2(0f, -157f), new Vector2(276f, 45f), DeepInk, Pink, ShowDeleteConfirmation);
+        if (!SandboxSession.Active) CreateTextButton(card, "Save Online", "SAVE ONLINE NOW", Center,
+            new Vector2(0f, -157f), new Vector2(320f, 44f), DeepInk, Pink, () => StartCoroutine(SaveOnline()));
         statusText = CreateText("Status", card, "COINS, ITEMS AND PROGRESS", 11f, Cyan,
             TextAlignmentOptions.Center, Center, Center, Center,
-            new Vector2(0f, -204f), new Vector2(440f, 24f));
+            new Vector2(0f, -192f), new Vector2(470f, 24f));
 
+    }
+
+    private System.Collections.IEnumerator SaveOnline()
+    {
+        if (AccountCloud.Instance == null) yield break;
+        statusText.text = "SAVING...";
+        yield return AccountCloud.Instance.Flush();
+        statusText.text = AccountCloud.Instance.Status;
     }
 
     private void CreatePreferenceButton(Transform parent, string title, string key, float y)
@@ -229,7 +238,7 @@ public class HomeSettingsMenu : MonoBehaviour
         Canvas.ForceUpdateCanvases();
         var panel = (RectTransform)settingsOverlay.transform.Find("Settings Panel");
         var area = ((RectTransform)settingsOverlay.transform).rect;
-        panel.localScale = Vector3.one * Mathf.Min(1f,(area.width-12f)/530f,(area.height-12f)/510f);
+        panel.localScale = Vector3.one * Mathf.Min(1f,(area.width-12f)/530f,(area.height-12f)/600f);
         Select(closeButton);
     }
 

@@ -29,6 +29,7 @@ public class StoreCatalog : MonoBehaviour
 
     [SerializeField] private Sprite lokiPortrait;
     [SerializeField] private Sprite candyPortrait;
+    [SerializeField] private Sprite creatorPortrait;
     [SerializeField] private Sprite skyPortrait;
     [SerializeField] private Sprite galaxyPortrait;
     [SerializeField] private Sprite pixieIcon;
@@ -70,6 +71,8 @@ public class StoreCatalog : MonoBehaviour
             "FLY FOR 4 SECONDS.\n16 SECOND RECHARGE.", -1));
         catalog.Add(CreateItem(items[5], StoreProgress.MoneyBag, "Money Bag", moneyBagIcon,
             "+20% COIN CHANCE EVERY TWO FLOORS.", -1));
+        if (CreatorDiscovery.Complete || StoreProgress.IsOwned(StoreProgress.Creator))
+            catalog.Add(CreateItem(items[2], StoreProgress.Creator, "Creator", creatorPortrait, "LAVA JUMPS AND BURNING PLATFORMS.\nPARRY TUFFY EVERY 1.5 SECONDS.", -1));
         catalog.Add(CreateItem(items[2], StoreProgress.Candy, "Candy", candyPortrait, "CANDY BOOST PADS AND CANDY DROPS.", -1));
         catalog.Add(CreateItem(items[2], StoreProgress.Sky, "Sky", skyPortrait, "LOKI POWERS + AUTOMATIC 90m WINNER PADS.", -1));
         catalog.Add(CreateItem(items[2], StoreProgress.Galaxy, "Galaxy", galaxyPortrait, "PULL COINS + RIDE STARS UP 75m.", -1));
@@ -209,7 +212,7 @@ public class StoreCatalog : MonoBehaviour
         Item item = Array.Find(items, entry => entry.id == id);
         if (item == null) return;
 
-        if (StoreProgress.IsOwned(id)) return;
+        if (StoreProgress.IsOwned(id) || (id == StoreProgress.Creator && !CreatorDiscovery.Complete)) return;
 
         int coins = PlayerPrefs.GetInt(StoreProgress.Coins, 0);
         if (coins < item.price)

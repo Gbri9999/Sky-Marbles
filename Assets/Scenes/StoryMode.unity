@@ -7031,7 +7031,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TuffyController
   controller: {fileID: 2051445794}
   speed: 1
-  valueToSum: 0.2
+  valueToSum: 0.15
 --- !u!61 &1676674556
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -8599,6 +8599,7 @@ MonoBehaviour:
   loki: {fileID: 9100000, guid: 33aec3afe3b9140619457dcaa4ae21e0, type: 2}
   goldy: {fileID: 9100000, guid: 76599bfca8ef47e48821da0025cd4c21, type: 2}
   galaxy: {fileID: 9100000, guid: d5af22671ce244f368912e622ab89466, type: 2}
+  creator: {fileID: 9100000, guid: 627b3503d5864454785e6a5372a29c9f, type: 2}
   sky: {fileID: 9100000, guid: a194bf35a29e6490182caba9f55f4edb, type: 2}
   candy: {fileID: 9100000, guid: d1c5aafc7028241e78cd5a011871927b, type: 2}
 --- !u!95 &2051445801

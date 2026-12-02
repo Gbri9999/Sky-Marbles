@@ -8,25 +8,10 @@ public class PitLeaderboardClient : MonoBehaviour
 {
     public PitLeaderboardAssets assets;
     public string Error { get; private set; }
+    [Serializable] private class AccountSubmission { public string runId; public string marble; public int meters; public string legacy_token; public bool charmsRecorded; public string[] charms; }
+    [Serializable] private class ProfileRequest { public string username; }
     private bool busy;
     public bool Configured => assets != null && !string.IsNullOrWhiteSpace(assets.serverUrl);
-    public IEnumerator Register(string username, string email, Action<bool> done)
-    {
-        PitProfile profile = PitLeaderboardData.Profile;
-        if (!string.IsNullOrEmpty(profile.token)) { done(true); yield break; }
-        if (!Configured) { Error = "Online registration is not available yet."; done(false); yield break; }
-        string payload = JsonUtility.ToJson(new PitProfile { username = username, email = email });
-        using (UnityWebRequest request = Request("/players", payload))
-        {
-            yield return request.SendWebRequest();
-            if (request.result != UnityWebRequest.Result.Success) { Error = "Registration failed. Check your connection or try another name."; done(false); yield break; }
-            PitProfile registered = JsonUtility.FromJson<PitProfile>(request.downloadHandler.text);
-            if (registered == null || string.IsNullOrEmpty(registered.token)) { Error = "Invalid server response."; done(false); yield break; }
-            registered.email = email;
-            PitLeaderboardData.SaveProfile(registered);
-            done(true);
-        }
-    }
     public IEnumerator SubmitPending(Action<bool> done = null)
     {
         PitSubmission pending = PitLeaderboardData.Pending;
@@ -34,16 +19,20 @@ public class PitLeaderboardClient : MonoBehaviour
         while (busy) yield return null;
         pending = PitLeaderboardData.RepairPendingMarble(PitLeaderboardData.Pending);
         if (string.IsNullOrEmpty(pending.runId)) { done?.Invoke(true); yield break; }
-        if (!Configured || string.IsNullOrEmpty(profile.token))
+        if (!Configured || EmailAuthentication.CurrentSession == null)
         {
-            Error = "Record saved on this device. Register or reconnect to sync.";
+            Error = "Record saved on this device. Sign in to publish it.";
             done?.Invoke(false);
             yield break;
         }
         busy = true;
-        using (UnityWebRequest request = Request("/scores", JsonUtility.ToJson(pending)))
+        bool authenticated = false;
+        yield return EmailAuthentication.EnsureSession(ok => authenticated = ok);
+        if (!authenticated) { Error = "Sign in again to publish your record."; busy = false; done?.Invoke(false); yield break; }
+        var submission = new AccountSubmission { runId=pending.runId,marble=pending.marble,meters=pending.meters,legacy_token=profile.token,charmsRecorded=pending.charmsRecorded,charms=pending.charms };
+        using (UnityWebRequest request = Request("/scores", JsonUtility.ToJson(submission)))
         {
-            request.SetRequestHeader("Authorization", "Bearer " + profile.token);
+            request.SetRequestHeader("Authorization", "Bearer " + EmailAuthentication.CurrentSession.access_token);
             yield return request.SendWebRequest();
             bool success = request.result == UnityWebRequest.Result.Success;
             if (success)
@@ -70,10 +59,23 @@ public class PitLeaderboardClient : MonoBehaviour
             if (request.result != UnityWebRequest.Result.Success) { Error = "Could not load scores. Please try again."; done(null); yield break; }
             var scores = JsonUtility.FromJson<PitScoreList>(request.downloadHandler.text)?.scores;
             var profile = PitLeaderboardData.Profile;
-            if (scores != null && !string.IsNullOrEmpty(profile.token))
+            if (scores != null && EmailAuthentication.CurrentSession != null)
                 for (int i = 0; i < Mathf.Min(3,scores.Length); i++)
-                    if (scores[i].username == profile.username && scores[i].marble == "Candy") MarbleRewards.Unlock("Candy");
+                    if ((scores[i].username == EmailAuthentication.Username || scores[i].username == profile.username) && scores[i].marble == "Candy") MarbleRewards.Unlock("Candy");
             done(scores);
+        }
+    }
+    public IEnumerator LoadPublicProfile(string username, Action<PitPublicProfile> done)
+    {
+        if (!Configured) { Error = "Leaderboard unavailable."; done(null); yield break; }
+        using (var request = Request("/account/public-profile", JsonUtility.ToJson(new ProfileRequest { username = username })))
+        {
+            yield return request.SendWebRequest();
+            if (request.result != UnityWebRequest.Result.Success) { Error = "Could not load this profile. Please try again."; done(null); yield break; }
+            PitPublicProfile profile = null;
+            try { profile = JsonUtility.FromJson<PitPublicProfile>(request.downloadHandler.text); } catch { }
+            if (profile == null || string.IsNullOrEmpty(profile.username) || profile.rank < 1) Error = "Could not load this profile. Please try again.";
+            done(profile != null && !string.IsNullOrEmpty(profile.username) && profile.rank > 0 ? profile : null);
         }
     }
     private UnityWebRequest Request(string path, string json)

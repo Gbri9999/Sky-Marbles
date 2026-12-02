@@ -452,6 +452,81 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 109647931}
   m_CullTransparentMesh: 1
+--- !u!1 &141528875
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 141528876}
+  - component: {fileID: 141528878}
+  - component: {fileID: 141528877}
+  m_Layer: 5
+  m_Name: Image
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &141528876
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 141528875}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1340035441}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 420, y: -220}
+  m_SizeDelta: {x: 50, y: 50}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &141528877
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 141528875}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.16470589}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: -4320295261928297051, guid: 331cea9029bb64b7dac1995a0ebacff6, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &141528878
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 141528875}
+  m_CullTransparentMesh: 1
 --- !u!1 &177633102
 GameObject:
   m_ObjectHideFlags: 0
@@ -2449,7 +2524,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "CHOOSE YOUR WORLD\n<size=45%>COMPLETE EACH WORLD TO UNLOCK THE NEXT</size>"
+  m_text: 'CHOOSE YOUR WORLD
+
+    <size=45%>COMPLETE EACH WORLD TO UNLOCK THE NEXT</size>'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 2ff4eaf6508594829a61c33c5892658d, type: 2}
   m_sharedMaterial: {fileID: 5661227092149471691, guid: 2ff4eaf6508594829a61c33c5892658d, type: 2}
@@ -3188,7 +3265,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
+  m_fontSize: 16.7
   m_fontSizeBase: 14
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -4889,7 +4966,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1125746574
 RectTransform:
   m_ObjectHideFlags: 0
@@ -6603,6 +6680,7 @@ RectTransform:
   m_Children:
   - {fileID: 821668652}
   - {fileID: 2105851967}
+  - {fileID: 141528876}
   - {fileID: 755114759}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -8103,7 +8181,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 24
+  m_fontSize: 20
   m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -9405,7 +9483,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
+  m_fontSize: 20
   m_fontSizeBase: 14
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -9768,7 +9846,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0.000061035156, y: -113.999985}
+  m_AnchoredPosition: {x: 0, y: -67}
   m_SizeDelta: {x: 218, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1861579302
@@ -10336,7 +10414,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 20}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 218, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1970699162
@@ -11106,6 +11184,8 @@ MonoBehaviour:
   levelsTitle: {fileID: 465053904}
   playMenu: {fileID: 3300000002}
   levelSelectionUI: {fileID: 3300000004}
+  lockedButtonSprite: {fileID: 3009188376256172025, guid: 8919e677716069c4fa39afb46bc13b8f, type: 3}
+  unlockedButtonSprite: {fileID: 21300000, guid: 8e86a367f5b604fd682f3f969f9052f9, type: 3}
   backgroundMarbles:
   - {fileID: -458396491, guid: c30129286ce7243bbbdad4bde3e52130, type: 3}
   - {fileID: 6125656662083834902, guid: 9cd7b3aec8b3ce14e81503b7a897511f, type: 3}
@@ -11117,8 +11197,6 @@ MonoBehaviour:
   - {fileID: -321728399860189432, guid: b9f77c98cf5704fba8ceb2b7b2fe707c, type: 3}
   - {fileID: -6003121971053714522, guid: 6d92f5ed479bd4ab2a1465479c2c88fb, type: 3}
   - {fileID: 3616938639334898282, guid: d306f0294bda9493fa1a4663623fbe06, type: 3}
-  lockedButtonSprite: {fileID: 3009188376256172025, guid: 8919e677716069c4fa39afb46bc13b8f, type: 3}
-  unlockedButtonSprite: {fileID: 21300000, guid: 8e86a367f5b604fd682f3f969f9052f9, type: 3}
 --- !u!114 &3300000004
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11138,17 +11216,6 @@ MonoBehaviour:
   - {fileID: 1057505123}
   - {fileID: 1097946079}
   - {fileID: 790288328}
---- !u!1660057539 &9223372036854775807
-SceneRoots:
-  m_ObjectHideFlags: 0
-  m_Roots:
-  - {fileID: 1631148121}
-  - {fileID: 896796753}
-  - {fileID: 1340035441}
-  - {fileID: 970068472}
-  - {fileID: 610765301}
-  - {fileID: 1634125500}
-
 --- !u!114 &3300000099
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11159,5 +11226,15 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6a07fee3c6c748a2968bc7c6cebed7e2, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WorldCarousel
+--- !u!1660057539 &9223372036854775807
+SceneRoots:
+  m_ObjectHideFlags: 0
+  m_Roots:
+  - {fileID: 1631148121}
+  - {fileID: 896796753}
+  - {fileID: 1340035441}
+  - {fileID: 970068472}
+  - {fileID: 610765301}
+  - {fileID: 1634125500}

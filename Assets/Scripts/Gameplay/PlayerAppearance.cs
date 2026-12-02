@@ -14,6 +14,7 @@ public class PlayerAppearance : MonoBehaviour
     [SerializeField] private RuntimeAnimatorController goldy;
 
     [SerializeField] private RuntimeAnimatorController candy;
+    [SerializeField] private RuntimeAnimatorController creator;
     [SerializeField] private RuntimeAnimatorController sky;
     [SerializeField] private RuntimeAnimatorController galaxy;
     private void Awake()
@@ -40,6 +41,7 @@ public class PlayerAppearance : MonoBehaviour
             chosen = goldy;
 
         if (selected == StoreProgress.Candy && StoreProgress.IsOwned(selected)) chosen = candy;
+        if (selected == StoreProgress.Creator && StoreProgress.IsOwned(selected) && creator != null) chosen = creator;
         if (selected == StoreProgress.Sky && StoreProgress.IsOwned(selected)) chosen = sky;
         if (selected == StoreProgress.Galaxy && StoreProgress.IsOwned(selected)) chosen = galaxy;
         GetComponent<Animator>().runtimeAnimatorController = chosen;

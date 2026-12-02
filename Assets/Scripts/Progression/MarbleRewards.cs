@@ -11,6 +11,11 @@ public static class MarbleRewards
         "Reach a High Score using Loki.", "Get 200 coins in one run using Goldy.",
         "Reach top 3 at the global Leaderboard using Candy.", "Die with lasers using Sky.",
         "Reach 5000 meters using Galaxy." };
+    public static int AchievementTotal => Marbles.Length + 1;
+    public static int AchievementCount
+    {
+        get { int count=CreatorDiscovery.Complete ? 1 : 0; foreach (string marble in Marbles) if (Has(marble)) count++; return count; }
+    }
     public const string Selection = "LoadingScreen.Marble";
     public static bool Has(string marble) => PlayerPrefs.GetInt("Achievement." + marble) == 1;
     public static string Selected {
@@ -26,6 +31,7 @@ public static class MarbleRewards
     public static void Clear()
     {
         foreach (string id in Marbles) PlayerPrefs.DeleteKey("Achievement." + id);
+        CreatorDiscovery.Clear();
         PlayerPrefs.DeleteKey(Selection);
     }
 

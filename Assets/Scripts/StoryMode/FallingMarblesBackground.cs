@@ -21,7 +21,7 @@ public class FallingMarblesBackground : MonoBehaviour
     private RectTransform area;
     private System.Random random;
 
-    public void Initialize(Sprite[] sprites, int seed, bool lively = false)
+    public void Initialize(Sprite[] sprites, int seed, bool lively = false, bool diagonal = false)
     {
         if (sprites == null || sprites.Length == 0) return;
         area = (RectTransform)transform;
@@ -47,8 +47,8 @@ public class FallingMarblesBackground : MonoBehaviour
                 opacity = image.color.a,
                 x = (float)random.NextDouble(),
                 y = (float)random.NextDouble(),
-                speed = Mathf.Lerp(0.025f, 0.09f, depth) * (lively ? Mathf.Lerp(1.8f, 3f, (float)random.NextDouble()) : 1f),
-                drift = lively ? Mathf.Lerp(-0.07f, 0.07f, (float)random.NextDouble()) : 0f,
+                speed = Mathf.Lerp(diagonal ? 0.012f : 0.025f, diagonal ? 0.03f : 0.09f, depth) * (lively ? Mathf.Lerp(1.8f, 3f, (float)random.NextDouble()) : 1f),
+                drift = diagonal ? 0.024f : lively ? Mathf.Lerp(-0.07f, 0.07f, (float)random.NextDouble()) : 0f,
                 wobble = (float)random.NextDouble() * 6.28f,
                 rotation = Mathf.Lerp(-38f, 38f, (float)random.NextDouble())
             };

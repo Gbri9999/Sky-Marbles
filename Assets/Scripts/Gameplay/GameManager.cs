@@ -14,6 +14,14 @@ public partial class GameManager : MonoBehaviour
     public float heightChunkDifference;
 
     [SerializeField] private GameObject[] sandboxPlatforms;
+    [SerializeField] private GameObject crayonPlatform;
+    [SerializeField] private GameObject pianoPlatform;
+    [Header("Creator encounters")]
+    [SerializeField] private Sprite[] creatorSprites;
+    [SerializeField] private RuntimeAnimatorController combiiAnimation;
+    [SerializeField] private RuntimeAnimatorController isbhAnimation;
+    [SerializeField] private Texture2D sammyFrames;
+    private int creatorIndex = -1, creatorPlatformIndex = -1;
     private bool sandbox;
     private int currentChunk = 0;
     private const int platformsPerChunk = 10;
@@ -73,12 +81,15 @@ public partial class GameManager : MonoBehaviour
     private bool moneyBagEquipped;
     private System.Random marineeRandom;
     private System.Random goldyCoinRandom;
+    private System.Random specialPlatformRandom;
+    private bool crayonEquipped;
     [SerializeField] private RuntimeAnimatorController pufferFishAnimator;
     private float previousPlatformX;
     private bool hasPreviousPlatform;
 
     public EnemySpawner enemySpawner;
     private string pitRunMarble;
+    private string[] pitRunCharms;
     public int PitMeters => Mathf.FloorToInt(Mathf.Max(0f, highestAltitude - startingAltitude));
 
     void Start()
@@ -91,6 +102,7 @@ public partial class GameManager : MonoBehaviour
         eventRandom = new System.Random(unchecked(seed ^ 0x2B19C4F7));
         playerController = player.GetComponent<PlayerController>();
         pitRunMarble = PitLeaderboardData.SelectedMarble();
+        pitRunCharms = PitLeaderboardData.CaptureRunCharms();
         voltyCoinBonus = StoreProgress.Equipment(StoreProgress.SelectedCharacter, StoreProgress.Bluey) ==
                          StoreProgress.Volty && StoreProgress.IsOwned(StoreProgress.Volty);
         marineeEquipped = StoreProgress.Equipment(StoreProgress.SelectedCharacter, StoreProgress.Bluey) ==
@@ -100,11 +112,13 @@ public partial class GameManager : MonoBehaviour
         skyEquipped = marble == StoreProgress.Sky;
         candyEquipped = marble == StoreProgress.Candy;
         galaxyEquipped = marble == StoreProgress.Galaxy;
+        crayonEquipped = marble == StoreProgress.Loki;
         lokiEquipped = skyEquipped || marble == StoreProgress.Loki;
         goldyEquipped = galaxyEquipped || marble == StoreProgress.Goldy;
         moneyBagEquipped = StoreProgress.IsEquipped(StoreProgress.MoneyBag);
         marineeRandom = new System.Random(unchecked(seed ^ 0x3419A2));
         goldyCoinRandom = new System.Random(unchecked(seed ^ 0x674F1D));
+        specialPlatformRandom = new System.Random(unchecked(seed ^ 0x7C4B0A11));
         playerBody = player.GetComponent<Rigidbody2D>();
         cameraMovement = Camera.main.GetComponent<CameraMovement>();
         cameraMovement.GenerateStars(seed);
@@ -114,6 +128,7 @@ public partial class GameManager : MonoBehaviour
         if(victoryUI != null) victoryUI.gameObject.SetActive(false);
         gameObject.AddComponent<RunGuide>().Initialize(playerController, warningPanel);
         InitializeAltitudeMilestones();
+        PlanCreatorEncounter();
         if (isStoryMode) InitializeStoryTimer();
         GenerateChunk(currentChunk * platformsPerChunk);
         currentChunk++;
@@ -317,6 +332,25 @@ public partial class GameManager : MonoBehaviour
             startingAltitude + 1000f + (index - transitionIndex) * heightChunkDifference;
     }
 
+    private void PlanCreatorEncounter()
+    {
+        creatorIndex = creatorPlatformIndex = -1;
+        if (sandbox || gameObject.scene.name != "Main" || isStoryMode) return;
+        var random = new System.Random(unchecked(seed ^ 0x3C76E15B));
+        int roll = random.Next(10); // Five outcomes of 10% each, plus 50% with no creator.
+        if (roll >= CreatorDiscovery.Ids.Length) return;
+        var eligible = new System.Collections.Generic.List<int>();
+        for (int i=0; i<100000; i++)
+        {
+            float meters = PlatformHeight(i) - startingAltitude;
+            if (meters >= 2000f) break;
+            if (meters > 100f) eligible.Add(i);
+        }
+        if (eligible.Count == 0) return;
+        creatorIndex = roll;
+        creatorPlatformIndex = eligible[random.Next(eligible.Count)];
+    }
+
     void GenerateChunk(int startIndex)
     {
         if (finalPlatformSpawned) return;
@@ -325,6 +359,8 @@ public partial class GameManager : MonoBehaviour
             ? platformCollider.size.x * Mathf.Abs(platformPrefab.transform.localScale.x) : 3f;
         bool winnerChunk = skyEquipped && (startIndex / platformsPerChunk) % 2 == 1;
         int padIndex = candyEquipped || winnerChunk ? goldyCoinRandom.Next(platformsPerChunk) : -1;
+        GameObject specialPrefab = crayonEquipped ? crayonPlatform : galaxyEquipped ? pianoPlatform : null;
+        int specialIndex = !sandbox && specialPrefab != null ? specialPlatformRandom.Next(platformsPerChunk) : -1;
         const float edge = 4.7f;
         for (int i = 0; i < platformsPerChunk; i++)
         {
@@ -349,7 +385,8 @@ public partial class GameManager : MonoBehaviour
             Vector3 pos = new Vector3(x, height, 0f);
             float coinX = Mathf.Lerp(-edge, edge, (float)platformRandom.NextDouble());
 
-            var prefab = sandbox ? sandboxPlatforms[SandboxSession.Platforms.Pick(platformRandom)] : platformPrefab;
+            var prefab = sandbox ? sandboxPlatforms[SandboxSession.Platforms.Pick(platformRandom)] :
+                i == specialIndex ? specialPrefab : platformPrefab;
             GameObject generatedPlatform = Instantiate(prefab, pos, Quaternion.identity, platformContainer.transform);
 
             if (isStoryMode && selectedWorld != null &&
@@ -372,6 +409,11 @@ public partial class GameManager : MonoBehaviour
                     winnerChunk ? winnerPad : candyPad;
             }
             StoreProgress.ConfigureShadowPlatform(generatedPlatform.GetComponent<Collider2D>());
+            if (!sandbox && creatorIndex >= 0 && startIndex + i == creatorPlatformIndex)
+            {
+                CreatorAppearance.Create(creatorIndex, generatedPlatform, Camera.main, this, creatorSprites, combiiAnimation, isbhAnimation, sammyFrames);
+                creatorIndex = -1;
+            }
 
             if (marineeEquipped && i % 3 == 1 && pufferFishAnimator != null)
                 PufferFish.Create(new Vector3(Mathf.Lerp(-3.8f, 3.8f, (float)marineeRandom.NextDouble()),
@@ -484,7 +526,7 @@ public partial class GameManager : MonoBehaviour
             if (laser != null) Destroy(laser);
             laser = null;
             if (newPitRecord && PitLeaderboardUI.Current != null)
-                PitLeaderboardUI.Current.Record(PitMeters, pitRunMarble, () => gameOverController.ShowGameOver(true));
+                PitLeaderboardUI.Current.Record(PitMeters, pitRunMarble, pitRunCharms, () => gameOverController.ShowGameOver(true));
             else
                 gameOverController.ShowGameOver(true);
         }

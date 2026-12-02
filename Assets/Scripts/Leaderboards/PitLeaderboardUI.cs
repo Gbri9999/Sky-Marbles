@@ -80,6 +80,7 @@ public class PitLeaderboardUI : MonoBehaviour
     }
     private void Update()
     {
+        if (modal != null) FitModal();
         if (meters != null && manager != null) meters.text = manager.PitMeters + " m";
         if (trophyButton != null)
         {
@@ -102,7 +103,7 @@ public class PitLeaderboardUI : MonoBehaviour
         scroll.horizontal = false;
         scroll.viewport = viewport;
         scroll.movementType = ScrollRect.MovementType.Clamped;
-        var content = Rect(viewport,"Rewards",Vector2.zero,new Vector2(690,MarbleRewards.Marbles.Length*68));
+        var content = Rect(viewport,"Rewards",Vector2.zero,new Vector2(690,MarbleRewards.AchievementTotal*68));
         content.anchorMin = content.anchorMax = content.pivot = new Vector2(.5f,1);
         scroll.content = content;
         for (int i=0;i<MarbleRewards.Marbles.Length;i++)
@@ -123,6 +124,26 @@ public class PitLeaderboardUI : MonoBehaviour
             preview.texture = tex;
             preview.raycastTarget = false;
         }
+        var creatorRow = Rect(content,"Creators",new Vector2(0,-34-MarbleRewards.Marbles.Length*68),new Vector2(680,62));
+        creatorRow.anchorMin = creatorRow.anchorMax = new Vector2(.5f,1);
+        creatorRow.gameObject.AddComponent<Image>().color = new Color(.075f,.13f,.21f);
+        var creatorTitle = Text(creatorRow,CreatorDiscovery.Title,new Vector2(-26,13),new Vector2(585,25),18);
+        creatorTitle.alignment = TextAlignmentOptions.Left;
+        creatorTitle.color = CreatorDiscovery.Complete ? Color.yellow : Color.gray;
+        creatorTitle.enableAutoSizing = true; creatorTitle.fontSizeMin = 11; creatorTitle.fontSizeMax = 18;
+        var creatorDescription = Text(creatorRow,"Find all the creators in the game. ("+CreatorDiscovery.Count+"/5)",new Vector2(-26,-13),new Vector2(585,22),15);
+        creatorDescription.alignment = TextAlignmentOptions.Left; creatorDescription.color = new Color(1,1,1,.72f);
+        // Draw the lock with simple UI shapes so it remains legible at mobile sizes.
+        Color lockColor = CreatorDiscovery.Complete ? new Color(1f,.82f,.34f) : new Color(.5f,.53f,.58f);
+        var lockBody = Rect(creatorRow,"Reward lock",new Vector2(295,13),new Vector2(16,12)).gameObject.AddComponent<Image>();
+        lockBody.color = lockColor; lockBody.raycastTarget = false;
+        var lockTop = Rect(creatorRow,"Lock shackle",new Vector2(CreatorDiscovery.Complete ? 300 : 295,22),new Vector2(9,4)).gameObject.AddComponent<Image>();
+        lockTop.color = lockColor; lockTop.raycastTarget = false;
+        var lockSide = Rect(creatorRow,"Lock side",new Vector2(CreatorDiscovery.Complete ? 304 : 290,19),new Vector2(3,7)).gameObject.AddComponent<Image>();
+        lockSide.color = lockColor; lockSide.raycastTarget = false;
+        var creatorIcon = Rect(creatorRow,"Creator marble reward",new Vector2(295,-12),new Vector2(28,28)).gameObject.AddComponent<Image>();
+        creatorIcon.sprite = assets != null ? assets.Marble("Creator") : null; creatorIcon.preserveAspect = true; creatorIcon.raycastTarget = false;
+        creatorIcon.color = CreatorDiscovery.Complete ? Color.white : new Color(.45f,.45f,.45f,1f);
     }
 
     private void ReleasePreviews()
@@ -141,11 +162,13 @@ public class PitLeaderboardUI : MonoBehaviour
     }
     private IEnumerator LoadBoard(TMP_Text status)
     {
+        RectTransform board = modal;
         bool synced = false;
         yield return client.SubmitPending(ok => synced = ok);
+        if (status == null || modal != board) yield break;
         yield return client.Load(scores =>
         {
-            if (status == null) return;
+            if (status == null || modal != board) return;
             if (scores == null) { status.text = client.Error; return; }
             if (scores.Length == 0) { status.text = synced ? "No records yet. Make the first bounce!" : "Record pending. Check your connection and retry."; return; }
             Destroy(status.gameObject);
@@ -162,15 +185,71 @@ public class PitLeaderboardUI : MonoBehaviour
                 RectTransform row = Rect(content, "Rank " + (i + 1), new Vector2(0, -37 - i * 76), new Vector2(674, 68));
                 row.anchorMin = row.anchorMax = new Vector2(0.5f, 1);
                 Image bg = row.gameObject.AddComponent<Image>(); bg.color = i == 0 ? new Color(0.15f, 0.19f, 0.27f) : i % 2 == 0 ? new Color(0.085f, 0.14f, 0.22f) : new Color(0.065f, 0.11f, 0.19f);
+                Button profileButton = row.gameObject.AddComponent<Button>(); profileButton.targetGraphic = bg;
+                string username = score.username;
+                profileButton.onClick.AddListener(() => OpenPlayerProfile(username));
                 Decor(row, "Rank accent", new Vector2(-329, 0), new Vector2(5, 56), i == 0 ? new Color(1f, 0.76f, 0.35f) : new Color(0.35f, 0.72f, 0.84f));
                 Text(row, (i + 1).ToString(), new Vector2(-308, 0), new Vector2(44, 44), 20).color = i == 0 ? new Color(1, 0.8f, 0.4f) : Color.white;
                 RectTransform marble = Rect(row, "Run marble", new Vector2(-250, 0), new Vector2(46, 46));
                 Image image = marble.gameObject.AddComponent<Image>(); image.sprite = assets != null ? assets.Marble(score.marble) : null; image.preserveAspect = true; image.raycastTarget = false;
                 UiSpriteAnimation.Attach(image, image.sprite);
                 TMP_Text name = Text(row, score.username, new Vector2(-35, 0), new Vector2(345, 46), 23); name.alignment = TextAlignmentOptions.Left;
-                TMP_Text distance = Text(row, score.meters + " m", new Vector2(235, 0), new Vector2(180, 46), 22); distance.alignment = TextAlignmentOptions.Right;
+                TMP_Text distance = Text(row, score.meters + " m", new Vector2(225, 0), new Vector2(160, 46), 22); distance.alignment = TextAlignmentOptions.Right;
+                Text(row, ">", new Vector2(318, 0), new Vector2(32, 42), 23).color = new Color(.65f,.87f,.96f);
             }
         });
+    }
+    private void OpenPlayerProfile(string username)
+    {
+        Close();
+        modal = Panel("PLAYER PROFILE");
+        RectTransform card = modal;
+        Button(card, "< BACK", new Vector2(-280,-178), new Vector2(150,44), () => { Close(); OpenBoard(); });
+        TMP_Text status = Text(card, "LOADING PROFILE...", new Vector2(0,15), new Vector2(620,45), 20);
+        StartCoroutine(LoadPlayerProfile(username, card, status));
+    }
+    private IEnumerator LoadPlayerProfile(string username, RectTransform card, TMP_Text status)
+    {
+        PitPublicProfile profile = null;
+        yield return client.LoadPublicProfile(username, result => profile = result);
+        if (card == null || modal != card || status == null) yield break;
+        if (profile == null) { status.text = client.Error; yield break; }
+        Destroy(status.gameObject);
+        RenderPlayerProfile(card, profile);
+    }
+    private void RenderPlayerProfile(RectTransform card, PitPublicProfile profile)
+    {
+        var playerName = Text(card, profile.username, new Vector2(0,105), new Vector2(520,35), 23);
+        playerName.color = new Color(1f,.68f,.78f); playerName.enableAutoSizing = true; playerName.fontSizeMin = 14; playerName.fontSizeMax = 23;
+        Text(card, "HIGH SCORE  " + profile.meters + " M    /    #" + profile.rank, new Vector2(0,70), new Vector2(570,32), 19);
+        Text(card, "CHARMS USED:", new Vector2(0,35), new Vector2(300,24), 14).color = new Color(.65f,.87f,.96f);
+        bool hasCharms = profile.charms != null && profile.charms.Length == 3;
+        for (int i=0; i<3; i++)
+        {
+            var box = Rect(card, "Charm " + (i+1), new Vector2((i-1)*55,-4), new Vector2(46,46));
+            box.gameObject.AddComponent<Image>().color = new Color(.025f,.04f,.09f);
+            string id = hasCharms ? profile.charms[i] : null;
+            Sprite sprite = assets != null && !string.IsNullOrEmpty(id) ? assets.Charm(id) : null;
+            if (sprite != null)
+            {
+                var icon = Rect(box, "Icon", Vector2.zero, new Vector2(37,37)).gameObject.AddComponent<Image>();
+                icon.sprite = sprite; icon.preserveAspect = true; icon.raycastTarget = false;
+                if (id == StoreProgress.Hamburger || id == StoreProgress.MoneyBag || id == StoreProgress.Cyclops || id == StoreProgress.Dash || id == StoreProgress.Shadow) UiSpriteAnimation.Attach(icon, sprite);
+            }
+            else Text(box, !hasCharms ? "?" : id == StoreProgress.DoubleJump ? "x2" : string.IsNullOrEmpty(id) ? "–" : "?", Vector2.zero, new Vector2(40,40), 18);
+        }
+        if (!hasCharms) Text(card, "NOT RECORDED FOR THIS SCORE", new Vector2(0,-37), new Vector2(440,20), 11).color = new Color(.65f,.87f,.96f);
+        int total = profile.achievementTotal;
+        bool hasProgress = total > 0 && profile.achievements >= 0 && profile.achievements <= total;
+        Text(card, "PERCENTAGE COMPLETED", new Vector2(0,-64), new Vector2(420,24), 15).color = new Color(.65f,.87f,.96f);
+        string completion = hasProgress ? Mathf.RoundToInt(100f * profile.achievements / total) + "%   /   " + profile.achievements + " / " + total + " ACHIEVEMENTS" : "PROGRESS NOT AVAILABLE";
+        Text(card, completion, new Vector2(0,-91), new Vector2(450,26), 15);
+        Decor(card, "Progress track", new Vector2(0,-117), new Vector2(300,14), new Color(.025f,.04f,.09f));
+        if (hasProgress && profile.achievements > 0)
+        {
+            float width = 294f * profile.achievements / total;
+            Decor(card, "Progress fill", new Vector2(-147f + width/2f,-117), new Vector2(width,8), new Color(.953f,.659f,.769f));
+        }
     }
     private IEnumerator RecordConfetti(RectTransform card)
     {
@@ -191,9 +270,9 @@ public class PitLeaderboardUI : MonoBehaviour
         foreach (var pixel in pixels) if (pixel != null) Destroy(pixel.gameObject);
     }
 
-    public void Record(int distance, string marble, Action finish)
+    public void Record(int distance, string marble, string[] charms, Action finish)
     {
-        PitLeaderboardData.SaveRecord(distance, marble);
+        PitLeaderboardData.SaveRecord(distance, marble, charms);
         modal = Panel("CONGRATULATIONS!");
         StartCoroutine(RecordConfetti(modal));
         Text(modal, "NEW PERSONAL BEST", new Vector2(0, 112), new Vector2(500, 24), 14).color = new Color(0.65f, 0.87f, 0.96f);
@@ -204,48 +283,48 @@ public class PitLeaderboardUI : MonoBehaviour
             Image icon = portrait.gameObject.AddComponent<Image>(); icon.sprite = assets.Marble(marble); icon.preserveAspect = true; icon.raycastTarget = false;
             UiSpriteAnimation.Attach(icon, icon.sprite);
         }
-        PitProfile profile = PitLeaderboardData.Profile;
-        if (!string.IsNullOrEmpty(profile.token))
-        {
-            Text(modal, profile.username, new Vector2(0, 25), new Vector2(600, 40), 24);
-            Text(modal, "Your best run will be synced to The Pit leaderboard.", new Vector2(0, -25), new Vector2(620, 50), 16);
-            TMP_Text syncStatus = Text(modal, "", new Vector2(0, -75), new Vector2(620, 35), 14);
-            Button continueButton = null;
-            continueButton = Button(modal, "CONTINUE", new Vector2(0, -130), new Vector2(230, 48), () =>
-            {
-                continueButton.interactable = false;
-                StartCoroutine(SyncAndFinish(syncStatus, continueButton, finish));
-            });
-            return;
-        }
-        Text(modal, "Choose your username. It is permanent and used for future records.\n1-14 letters/numbers, including at least one letter.", new Vector2(0, 25), new Vector2(650, 40), 13);
-        TMP_InputField nameInput = Input(modal, "Username", new Vector2(0, -20), 14);
-        TMP_InputField emailInput = Input(modal, "Email", new Vector2(0, -70), 254);
-        emailInput.keyboardType = TouchScreenKeyboardType.EmailAddress;
-        Text(modal, "Email is private and shared with the leaderboard administrator for contact.", new Vector2(0, -108), new Vector2(650, 23), 11);
-        TMP_Text error = Text(modal, "", new Vector2(0, -132), new Vector2(660, 25), 12);
+        bool signedIn = EmailAuthentication.CurrentSession != null;
+        Text(modal, signedIn ? EmailAuthentication.Username : "SIGN IN TO SAVE YOUR RECORD ONLINE", new Vector2(0, 18), new Vector2(640,40), 19);
+        var status = Text(modal, "Your run is saved on this device.", new Vector2(0,-33), new Vector2(640,36), 15);
         Button save = null;
-        save = Button(modal, "REGISTER", new Vector2(140, -169), new Vector2(220, 44), () =>
-        {
-            string username = nameInput.text.Normalize(); string email = emailInput.text.Trim();
-            if (!PitLeaderboardData.ValidName(username)) { error.text = "Use 1-14 letters/numbers and at least one letter."; return; }
-            if (!PitLeaderboardData.ValidEmail(email)) { error.text = "Enter a valid email address."; return; }
-            save.interactable = false;
-            StartCoroutine(RegisterAndFinish(username, email, error, save, finish));
+        save = Button(modal, signedIn ? "SAVE RECORD" : "LOG IN", new Vector2(0,-86), new Vector2(330,44), () => {
+            if (EmailAuthentication.CurrentSession != null) {save.interactable=false;StartCoroutine(SyncAndFinish(status,save,finish));}
+            else OpenLogin(finish);
         });
-        Button(modal, "LATER", new Vector2(-140, -169), new Vector2(220, 44), () => { Close(); finish(); });
+        if (!signedIn)
+        {
+            Button(modal, "REGISTER", new Vector2(150,-155), new Vector2(250,44), () => OpenRegistration(finish));
+            Button(modal, "LATER", new Vector2(-150,-155), new Vector2(250,44), () => {Close();finish();});
+        }
+        else Button(modal, "LATER", new Vector2(0,-155), new Vector2(250,44), () => {Close();finish();});
     }
-    private IEnumerator RegisterAndFinish(string username, string email, TMP_Text error, Button save, Action finish)
+    private GameObject loginCanvas;
+    private void OpenLogin(Action finish)
     {
-        bool success = false;
-        yield return client.Register(username, email, ok => success = ok);
-        if (error == null) yield break;
-        if (!success) { error.text = client.Error; save.interactable = true; yield break; }
-        bool synced = false;
-        yield return client.SubmitPending(ok => synced = ok);
-        if (modal == null) yield break;
-        if (!synced) { error.text = client.Error; save.interactable = true; yield break; }
-        Close(); finish();
+        if(loginCanvas != null)return;
+        loginCanvas = new GameObject("Record Login Popup",typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
+        loginCanvas.transform.SetParent(transform,false);
+        loginCanvas.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;loginCanvas.GetComponent<Canvas>().sortingOrder=500;
+        var scaler=loginCanvas.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(960,800);scaler.matchWidthOrHeight=.5f;
+        AccountForm.Create(loginCanvas.transform,false,()=> {
+            if(loginCanvas!=null)Destroy(loginCanvas);loginCanvas=null;
+            StartCoroutine(FinishAccountRecord(finish));
+        },()=>{Destroy(loginCanvas);loginCanvas=null;},()=>OpenRegistration(finish),null);
+    }
+    private void OpenRegistration(Action finish)
+    {
+        RewardOverlay.RegisterOverGame(()=> {
+            if(this==null)return;
+            if(loginCanvas!=null)Destroy(loginCanvas);loginCanvas=null;
+            StartCoroutine(FinishAccountRecord(finish));
+        }, () => { if(this!=null) OpenLogin(finish); });
+    }
+    private IEnumerator FinishAccountRecord(Action finish)
+    {
+        bool synced=false;yield return client.SubmitPending(ok=>synced=ok);
+        if(modal==null)yield break;
+        // Failed delivery stays pending and is retried on the next visit.
+        Close();finish();
     }
     private IEnumerator SyncAndFinish(TMP_Text status, Button button, Action finish)
     {
@@ -267,11 +346,14 @@ public class PitLeaderboardUI : MonoBehaviour
     private RectTransform Panel(string title)
     {
         RectTransform overlay = Rect(root, "Leaderboard overlay", Vector2.zero, Vector2.zero);
-        overlay.anchorMin = Vector2.zero; overlay.anchorMax = Vector2.one; overlay.offsetMin = overlay.offsetMax = Vector2.zero;
+        Rect safeArea = Screen.safeArea;
+        overlay.anchorMin = new Vector2(safeArea.xMin / Mathf.Max(1, Screen.width), safeArea.yMin / Mathf.Max(1, Screen.height));
+        overlay.anchorMax = new Vector2(safeArea.xMax / Mathf.Max(1, Screen.width), safeArea.yMax / Mathf.Max(1, Screen.height));
+        overlay.offsetMin = overlay.offsetMax = Vector2.zero;
         Image shade = overlay.gameObject.AddComponent<Image>(); shade.color = new Color(0.008f, 0.014f, 0.035f, 0.97f);
         RectTransform card = Rect(overlay, "Leaderboard card", Vector2.zero, new Vector2(750, 420));
         Canvas.ForceUpdateCanvases();
-        card.localScale = Vector3.one * Mathf.Min(1f,(root.rect.width-12f)/750f,(root.rect.height-12f)/420f);
+        card.localScale = Vector3.one * Mathf.Max(.01f, Mathf.Min(1f,(overlay.rect.width-12f)/750f,(overlay.rect.height-12f)/420f));
         Image bg = card.gameObject.AddComponent<Image>(); bg.color = new Color(0.035f, 0.07f, 0.13f, 1);
         Decor(card, "Top border", new Vector2(0, 204), new Vector2(730, 4), new Color(0.38f, 0.85f, 0.94f));
         Decor(card, "Bottom border", new Vector2(0, -204), new Vector2(730, 4), new Color(0.9f, 0.53f, 0.7f));
@@ -283,6 +365,14 @@ public class PitLeaderboardUI : MonoBehaviour
         Decor(card, "Header accent", new Vector2(0, 127), new Vector2(210, 3), new Color(0.98f, 0.63f, 0.76f));
         if (title.StartsWith("THE PIT")) Button(card, "< BACK", new Vector2(-280, -178), new Vector2(150, 44), Close);
         return card;
+    }
+    private void FitModal()
+    {
+        var overlay = (RectTransform)modal.parent;
+        Rect area = Screen.safeArea;
+        overlay.anchorMin = new Vector2(area.xMin / Mathf.Max(1, Screen.width), area.yMin / Mathf.Max(1, Screen.height));
+        overlay.anchorMax = new Vector2(area.xMax / Mathf.Max(1, Screen.width), area.yMax / Mathf.Max(1, Screen.height));
+        modal.localScale = Vector3.one * Mathf.Max(.01f, Mathf.Min(1f, (overlay.rect.width-12f)/750f, (overlay.rect.height-12f)/420f));
     }
     private void Decor(Transform parent, string name, Vector2 position, Vector2 size, Color color)
     {

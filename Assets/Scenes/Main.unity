@@ -3040,7 +3040,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TuffyController
   controller: {fileID: 1334180600}
   speed: 1
-  valueToSum: 0.2
+  valueToSum: 0.15
 --- !u!50 &1004080890
 Rigidbody2D:
   serializedVersion: 5
@@ -4036,12 +4036,12 @@ MonoBehaviour:
   bravyJumpMultiplier: 1.15
   groundCheckDistance: 0.12
   hamburgerIcon: {fileID: -1595998989223354662, guid: 2cb156efb04e246e6b53a4931b8835dd, type: 3}
-  pixieIcon: {fileID: 1792538982691073040, guid: 560a39f65069c40d9bd14e1f6213aa4f, type: 3}
   candySprites:
   - {fileID: -6676428707845722138, guid: 532e5499363fe4917a2ea1e42a278881, type: 3}
   - {fileID: 2467425448536259788, guid: 532e5499363fe4917a2ea1e42a278881, type: 3}
   - {fileID: -10731787584829240, guid: 532e5499363fe4917a2ea1e42a278881, type: 3}
   - {fileID: -3957658957549487364, guid: 532e5499363fe4917a2ea1e42a278881, type: 3}
+  pixieIcon: {fileID: 1792538982691073040, guid: 560a39f65069c40d9bd14e1f6213aa4f, type: 3}
   inSector: 0
   alreadyJumped: 0
 --- !u!95 &1334180601
@@ -4086,9 +4086,10 @@ MonoBehaviour:
   marinee: {fileID: 9100000, guid: 1c74908260dfa418e82530945fae8d57, type: 2}
   loki: {fileID: 9100000, guid: 33aec3afe3b9140619457dcaa4ae21e0, type: 2}
   goldy: {fileID: 9100000, guid: 76599bfca8ef47e48821da0025cd4c21, type: 2}
-  galaxy: {fileID: 9100000, guid: d5af22671ce244f368912e622ab89466, type: 2}
-  sky: {fileID: 9100000, guid: a194bf35a29e6490182caba9f55f4edb, type: 2}
   candy: {fileID: 9100000, guid: d1c5aafc7028241e78cd5a011871927b, type: 2}
+  sky: {fileID: 9100000, guid: a194bf35a29e6490182caba9f55f4edb, type: 2}
+  galaxy: {fileID: 9100000, guid: d5af22671ce244f368912e622ab89466, type: 2}
+  creator: {fileID: 9100000, guid: 627b3503d5864454785e6a5372a29c9f, type: 2}
 --- !u!114 &1334180603
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11023,6 +11024,17 @@ MonoBehaviour:
   coinPrefab: {fileID: 7266959583424541493, guid: e88e994c838a589448779de1d45232aa, type: 3}
   coinContainer: {fileID: 1114651243}
   heightChunkDifference: 5
+  sandboxPlatforms: []
+  crayonPlatform: {fileID: 9160109116882813552, guid: 84957d4b4639448d826eac5a5d3bdd59, type: 3}
+  pianoPlatform: {fileID: 9160109116882813552, guid: ef903cb9843b45509528b9bcad44bee2, type: 3}
+  creatorSprites:
+  - {fileID: -2512197648162523080, guid: eaee28d06c97042a198547e14bee75de, type: 3}
+  - {fileID: -7935225308187133660, guid: 157485d0b1b03472da8cdd54bf362c34, type: 3}
+  - {fileID: 8512366892891725941, guid: 4bfc0645c81474c7db061d7eabae34d4, type: 3}
+  - {fileID: -3593129910913500387, guid: 882ae0f7b803a4389af5007de48503f4, type: 3}
+  combiiAnimation: {fileID: 9100000, guid: 2dececc0281d348508556466ccf5e75b, type: 2}
+  isbhAnimation: {fileID: 9100000, guid: d598f718e11f7418e80ed7d8123d055b, type: 2}
+  sammyFrames: {fileID: 2800000, guid: d58108bb1d954b81ba4b4176ce403577, type: 3}
   gameOverController: {fileID: 1997101719}
   victoryUI: {fileID: 0}
   isGameOver: 0
@@ -11043,9 +11055,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a4ed89fd503bb2e46aadbf4e3b581cf9, type: 2}
   - {fileID: 11400000, guid: 5c28cd3781ce12e43acf0ffa6c896a83, type: 2}
   finalPlatformPrefab: {fileID: 0}
-  pufferFishAnimator: {fileID: 9100000, guid: 997d73509a6bc4c77afbf186aa21bd53, type: 2}
   candyPad: {fileID: 1316840203577782381, guid: 5892b71f975274c74aae77327924cf0f, type: 3}
   winnerPad: {fileID: -5930278776435249669, guid: f516b9bf9c76a4d4abdf97122def4c28, type: 3}
+  pufferFishAnimator: {fileID: 9100000, guid: 997d73509a6bc4c77afbf186aa21bd53, type: 2}
   enemySpawner: {fileID: 0}
 --- !u!114 &1997101719
 MonoBehaviour:

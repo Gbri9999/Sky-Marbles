@@ -19,3 +19,14 @@ simple = { limit = 120, period = 60 }
 name = "REGISTER_LIMIT"
 namespace_id = "1002"
 simple = { limit = 6, period = 60 }
+
+# Password checks and code verification have separate abuse limits.
+[[ratelimits]]
+name = "LOGIN_LIMIT"
+namespace_id = "1003"
+simple = { limit = 6, period = 60 }
+
+[[ratelimits]]
+name = "VERIFY_LIMIT"
+namespace_id = "1004"
+simple = { limit = 20, period = 60 }

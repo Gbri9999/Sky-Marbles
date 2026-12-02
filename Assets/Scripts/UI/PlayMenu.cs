@@ -14,7 +14,6 @@ public class PlayMenu : MonoBehaviour
     public bool IsWorldSelectionOpen => worldsPanel != null && (worldsPanel.blocksRaycasts || worldsPanel.alpha > 0.01f);
 
     private bool playUsed;
-    private bool worldSelectionUsed;
     private Coroutine fadeRoutine;
 
     private void Start() => RunGuide.SetupHome(playButton.GetComponentInParent<Canvas>());
@@ -28,13 +27,13 @@ public class PlayMenu : MonoBehaviour
         worldsPanel.alpha = 0f;
         worldsPanel.interactable = false;
         worldsPanel.blocksRaycasts = false;
-
+        worldsPanel.gameObject.SetActive(false);
+        if (storyModeButton != null) storyModeButton.gameObject.SetActive(false);
     }
 
     private void OnEnable()
     {
         if (playButton != null) playButton.onClick.AddListener(OpenPlayMenu);
-        if (storyModeButton != null) storyModeButton.onClick.AddListener(OpenWorldSelection);
     }
 
     public void OpenPlayMenu()
@@ -52,20 +51,12 @@ public class PlayMenu : MonoBehaviour
 
     public void OpenWorldSelection()
     {
-        if (worldSelectionUsed) return;
-
-        worldSelectionUsed = true;
-        worldsPanel.transform.SetAsLastSibling();
-        worldsPanel.interactable = true;
-        worldsPanel.blocksRaycasts = true;
-
-        if (fadeRoutine != null) StopCoroutine(fadeRoutine);
-
-        fadeRoutine = StartCoroutine(FadePanel(worldsPanel,1f));
+        // Story mode is currently unavailable from the game menu.
     }
 
     public void OpenPanel(CanvasGroup panel)
     {
+        if (panel == worldsPanel) return;
         panel.gameObject.SetActive(true);
         panel.transform.SetAsLastSibling();
         panel.alpha = 0f;
@@ -86,7 +77,6 @@ public class PlayMenu : MonoBehaviour
         fadeRoutine = StartCoroutine(FadePanel(panel, 0f));
 
         if(panel == playPanel) playUsed = false;
-        if(panel == worldsPanel) worldSelectionUsed = false;
     }
 
 
@@ -116,6 +106,5 @@ public class PlayMenu : MonoBehaviour
     private void OnDisable()
     {
         if (playButton != null) playButton.onClick.RemoveListener(OpenPlayMenu);
-        if (storyModeButton != null) storyModeButton.onClick.RemoveListener(OpenWorldSelection);
     }
 }

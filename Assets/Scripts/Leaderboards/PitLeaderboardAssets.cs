@@ -10,7 +10,13 @@ public class PitLeaderboardAssets : ScriptableObject
     public Sprite medal;
     public TMPro.TMP_FontAsset noticeFont;
     public MarbleVisual[] marbles;
+    public MarbleVisual[] charms;
     [Serializable] public class MarbleVisual { public string id; public Sprite firstFrame; }
+    public Sprite Charm(string id)
+    {
+        if (charms != null) foreach (var item in charms) if (item.id == id) return item.firstFrame;
+        return null;
+    }
     public Sprite Marble(string id)
     {
         if (marbles != null) foreach (var item in marbles) if (item.id == id) return item.firstFrame;

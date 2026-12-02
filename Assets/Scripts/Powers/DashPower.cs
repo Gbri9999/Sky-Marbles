@@ -18,9 +18,9 @@ public class DashPower : MonoBehaviour
     private GameManager manager;
     private bool equipped;
     private bool dashing;
+    public bool IsDashing => dashing;
     private float dashEndsAt;
     private float readyAt;
-    private float previousGravity;
     private Vector2 dashDirection;
     private SpriteRenderer playerRenderer;
     private Material originalMaterial;
@@ -98,7 +98,6 @@ public class DashPower : MonoBehaviour
         dashDirection = direction;
         dashEndsAt = Time.time + dashDuration;
         readyAt = Time.time + cooldownSeconds;
-        previousGravity = body.gravityScale;
         dashing = true;
         player.SetDashMovement(true);
         body.gravityScale = 0f;
@@ -152,7 +151,7 @@ public class DashPower : MonoBehaviour
     {
         if (!dashing) return;
         dashing = false;
-        body.gravityScale = previousGravity;
+        player.RefreshGravity();
         player.SetDashMovement(false, rebounded);
 
         if (!rebounded) body.linearVelocity *= 0.45f;

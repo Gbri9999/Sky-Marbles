@@ -28,7 +28,7 @@ public class SceneController : MonoBehaviour
 
     public void ChangeScene(string sceneName)
     {
-        if (changingScene) return;
+        if (changingScene || sceneName == "StoryMode") return;
         changingScene = true;
         if (openingFade != null) StopCoroutine(openingFade);
         StartCoroutine(FadeToScene(sceneName));

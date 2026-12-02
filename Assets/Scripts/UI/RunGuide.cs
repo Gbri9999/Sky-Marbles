@@ -110,7 +110,7 @@ public class RunGuide : MonoBehaviour
         if (PlayerPrefs.HasKey(StoreProgress.NewLockerItem)) AddBadge(GameObject.Find("Locker"));
         if (!PlayerPrefs.HasKey(PlayerController.LessonKey)) return;
         string[] pages = {
-            "PLAY opens Story Mode and The Pit. Climb as high as you can in The Pit.",
+            "PLAY opens The Pit and Sandbox. Climb for records in The Pit; experiment freely in Sandbox.",
             "SHOP trades coins for marbles and charms. Look for ! when you can afford something.",
             "LOCKER lets you equip a marble, choose charms and change your loading screen.",
             "The trophy opens the global leaderboard. First place gives you a chance to win $20.",

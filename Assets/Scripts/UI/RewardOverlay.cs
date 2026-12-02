@@ -26,6 +26,7 @@ public class RewardOverlay : MonoBehaviour
     }
     public static void Load(string scene)
     {
+        if (scene == "StoryMode") return;
         var host = Host();
         if (!host.loading) host.StartCoroutine(host.Transition(scene));
     }
@@ -78,17 +79,32 @@ public class RewardOverlay : MonoBehaviour
             var plate = Rect(card,"Portrait well",new Vector2(-102,0),new Vector2(48,48));
             plate.gameObject.AddComponent<Image>().color = new Color(.075f,.18f,.28f);
             var icon = Rect(plate,id,Vector2.zero,Vector2.one*38).gameObject.AddComponent<Image>();
-            icon.sprite = assets.Marble(id); icon.preserveAspect = true;
-            var caption = Label(card,"ACHIEVEMENT UNLOCKED",new Vector2(27,12),new Vector2(195,18),12);
+            bool creatorAchievement = id == CreatorDiscovery.AchievementId;
+            bool creatorProgress = id.StartsWith("CreatorSeen|");
+            icon.sprite = creatorAchievement || creatorProgress ? assets.medal : assets.Marble(id); icon.preserveAspect = true;
+            var caption = Label(card,creatorProgress ? "CREATOR FOUND" : "ACHIEVEMENT UNLOCKED",new Vector2(27,12),new Vector2(195,18),12);
             caption.font = assets.noticeFont;
             caption.alignment = TextAlignmentOptions.Left;
             caption.color = new Color(1f,.83f,.36f);
-            string name = MarbleRewards.Titles[System.Array.IndexOf(MarbleRewards.Marbles,id)];
+            string name;
+            if (creatorAchievement) name = CreatorDiscovery.Title;
+            else if (creatorProgress)
+            {
+                string[] parts = id.Split('|');
+                int index;
+                name = parts.Length == 3 && int.TryParse(parts[1], out index) && index >= 0 && index < CreatorDiscovery.Ids.Length
+                    ? CreatorDiscovery.Ids[index] + " (" + parts[2] + "/5)" : "CREATOR FOUND";
+            }
+            else
+            {
+                int index = System.Array.IndexOf(MarbleRewards.Marbles,id);
+                name = index >= 0 ? MarbleRewards.Titles[index] : id;
+            }
             var title = Label(card,name,new Vector2(27,-9),new Vector2(195,26),20);
             title.font = assets.noticeFont;
             title.alignment = TextAlignmentOptions.Left;
             title.enableAutoSizing = true;
-            title.fontSizeMin = 15;
+            title.fontSizeMin = 10;
             title.fontSizeMax = 20;
 
             var group = border.gameObject.AddComponent<CanvasGroup>();
@@ -116,7 +132,21 @@ public class RewardOverlay : MonoBehaviour
         group.alpha = 0f;
     }
 
-    private IEnumerator Transition(string scene)
+    public static void RegisterOverGame(System.Action finished, System.Action loginRequested = null)
+    {
+        AccountScene.RegistrationFinished = finished;
+        AccountScene.RegistrationLoginRequested = loginRequested;
+        var host = Host();
+        if (!host.loading) host.StartCoroutine(host.Transition("Register", true));
+    }
+
+    private static IEnumerator SaveBeforeScene(System.Action done)
+    {
+        yield return AccountCloud.Instance.Flush();
+        done();
+    }
+
+    private IEnumerator Transition(string scene, bool additive = false)
     {
         loading = true;
         var panel = Rect(transform,"Loading screen",Vector2.zero,Vector2.zero);
@@ -146,7 +176,10 @@ public class RewardOverlay : MonoBehaviour
         float start = Time.realtimeSinceStartup;
         yield return null;
         Time.timeScale = 1f;
-        var op = SceneManager.LoadSceneAsync(scene);
+        bool saved = false;
+        if (AccountCloud.Instance != null) AccountCloud.Instance.StartCoroutine(SaveBeforeScene(() => saved = true));
+        else saved = true;
+        var op = SceneManager.LoadSceneAsync(scene, additive ? LoadSceneMode.Additive : LoadSceneMode.Single);
         op.allowSceneActivation = false;
         while (!op.isDone)
         {
@@ -157,7 +190,7 @@ public class RewardOverlay : MonoBehaviour
                 int frame = Mathf.FloorToInt(elapsed/.08f)%count;
                 art.uvRect = new Rect(frame%8/8f,(5-frame/8)/6f,1f/8f,1f/6f);
             }
-            if (elapsed >= 1.25f) op.allowSceneActivation = true;
+            if (elapsed >= 1.25f && saved) op.allowSceneActivation = true;
             yield return null;
         }
         Destroy(panel.gameObject);
